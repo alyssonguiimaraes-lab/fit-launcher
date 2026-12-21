@@ -1,0 +1,19 @@
+# Artefatos de build
+build/
+*.idsig
+*.class
+
+# Ferramentas locais (Android SDK/JDK baixados para compilar)
+tools/
+
+# Chave de assinatura — segredo, nunca versionar.
+# Ela continua no disco; guarde uma cópia à parte, pois sem ela
+# não dá para instalar versões novas por cima das antigas.
+debug.keystore
+*.keystore
+*.jks
+
+# Temporários do sistema/editor
+.DS_Store
+*.tmp
+*~
