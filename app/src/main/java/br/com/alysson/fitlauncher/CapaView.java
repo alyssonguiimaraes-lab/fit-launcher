@@ -47,6 +47,11 @@ import java.util.Random;
  * v5.7 — atalhos editáveis: toque longo num botão da fileira abre o
  * editor para trocar o app daquele botão (ícone + nome do app
  * escolhido, escolha salva). O botão de grade segue fixo.
+ *
+ * v6.0 — música de verdade: com o acesso a notificações concedido,
+ * a barra mostra título, artista e capa do álbum da faixa atual
+ * (sessão de mídia real). Toque longo na barra abre o fluxo de
+ * concessão quando ele ainda falta.
  */
 public class CapaView extends View {
 
@@ -54,6 +59,7 @@ public class CapaView extends View {
         void onShortcut(int index);   // 0..4 apps, 5 = grade de apps
         void onShortcutLongPress(int index); // 0..4: editar o atalho
         void onMusic(int action);     // 0 anterior, 1 play/pause, 2 próxima
+        void onMusicLongPress();      // segurar na barra: acesso à música
         void onObdTap();
     }
 
@@ -90,6 +96,11 @@ public class CapaView extends View {
     public String musicTitle = "Música";
     public String musicStatus = "Toque em ▶ para controlar o app de música";
     public boolean musicPlaying = false;
+    // v6.0: faixa real da sessão de mídia (null/false = sem faixa
+    // visível; a barra volta ao texto de convite, sem inventar nome)
+    public Bitmap musicArt = null;       // capa do álbum, se houver
+    public float musicProgress = -1f;    // 0..1, -1 = sem posição
+    public boolean musicHasTrack = false;
 
     // Atalhos editáveis (preenchidos pela MainActivity): nome e ícone
     // do app de cada botão 0..4. Ícone null = app não instalado,
@@ -103,6 +114,7 @@ public class CapaView extends View {
     private final List<RectF> shortcutRects = new ArrayList<>();
     private final RectF[] musicRects = new RectF[]{new RectF(), new RectF(), new RectF()};
     private final RectF obdRect = new RectF();
+    private final RectF musicBarRect = new RectF();
 
     // Gosma determinística (mesma forma a cada abertura)
     private static class Tentacle {
@@ -694,26 +706,77 @@ public class CapaView extends View {
 
     private void drawMusicBar(Canvas canvas, float w, float h, float u) {
         float cy = h * 0.905f;
-        // Título e estado no centro
-        textPaint.setColor(TEXT);
-        textPaint.setTypeface(Typeface.DEFAULT_BOLD);
-        textPaint.setTextSize(u * 3.8f);
-        canvas.drawText(fitText(musicTitle, w * 0.44f), w * 0.42f, cy - u * 0.6f, textPaint);
-        textPaint.setColor(MUTED);
-        textPaint.setTypeface(Typeface.DEFAULT);
-        textPaint.setTextSize(u * 2.9f);
-        canvas.drawText(fitText(musicStatus, w * 0.44f), w * 0.42f, cy + u * 4f, textPaint);
-
         float r = u * 5.2f;
         float playCx = w * 0.665f;
         float prevCx = playCx - u * 15f;
         float nextCx = playCx + u * 15f;
+
+        // Área de texto à esquerda dos controles, sem passar por
+        // baixo dos botões: capa do álbum (se houver) + título e
+        // artista truncados com "…" quando não couberem.
+        float textLeft = w * 0.04f;
+        float textRight = prevCx - r - u * 3f;
+        float artSize = 0f;
+        if (musicHasTrack && musicArt != null && !musicArt.isRecycled()) {
+            artSize = u * 11f;
+            float artLeft = textLeft;
+            float artTop = cy - artSize / 2f;
+            RectF artRect = new RectF(artLeft, artTop,
+                    artLeft + artSize, artTop + artSize);
+            // Recorte quadrado central da capa, cantos arredondados
+            int save = canvas.save();
+            Path clip = new Path();
+            clip.addRoundRect(artRect, u * 1.6f, u * 1.6f, Path.Direction.CW);
+            canvas.clipPath(clip);
+            int bw = musicArt.getWidth();
+            int bh = musicArt.getHeight();
+            int side = Math.min(bw, bh);
+            Rect src = new Rect((bw - side) / 2, (bh - side) / 2,
+                    (bw + side) / 2, (bh + side) / 2);
+            canvas.drawBitmap(musicArt, src, artRect, bitmapPaint);
+            canvas.restoreToCount(save);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, dp(1)));
+            paint.setColor(ACCENT);
+            canvas.drawRoundRect(artRect, u * 1.6f, u * 1.6f, paint);
+            paint.setStyle(Paint.Style.FILL);
+            textLeft = artLeft + artSize + u * 2.4f;
+        }
+        float textW = Math.max(u * 20f, textRight - textLeft);
+        float textCx = textLeft + textW / 2f;
+        textPaint.setColor(TEXT);
+        textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+        textPaint.setTextSize(u * 3.8f);
+        canvas.drawText(fitText(musicTitle, textW), textCx, cy - u * 0.6f, textPaint);
+        textPaint.setColor(MUTED);
+        textPaint.setTypeface(Typeface.DEFAULT);
+        textPaint.setTextSize(u * 2.9f);
+        canvas.drawText(fitText(musicStatus, textW), textCx, cy + u * 4f, textPaint);
+
+        // Progresso da faixa, quando a sessão informa posição/duração
+        if (musicHasTrack && musicProgress >= 0f) {
+            float barLeft = textLeft + u * 2f;
+            float barRight = textRight - u * 2f;
+            float barY = cy + u * 6.4f;
+            paint.setColor(Color.argb(70, 255, 255, 255));
+            canvas.drawRoundRect(new RectF(barLeft, barY, barRight, barY + u * 0.7f),
+                    u * 0.35f, u * 0.35f, paint);
+            paint.setColor(ACCENT_BRIGHT);
+            float fillRight = barLeft + (barRight - barLeft)
+                    * Math.max(0f, Math.min(1f, musicProgress));
+            canvas.drawRoundRect(new RectF(barLeft, barY, fillRight, barY + u * 0.7f),
+                    u * 0.35f, u * 0.35f, paint);
+        }
+
         drawMusicButton(canvas, prevCx, cy, r * 0.78f, 0);
         drawMusicButton(canvas, playCx, cy, r, 1);
         drawMusicButton(canvas, nextCx, cy, r * 0.78f, 2);
         musicRects[0].set(prevCx - r, cy - r, prevCx + r, cy + r);
         musicRects[1].set(playCx - r, cy - r, playCx + r, cy + r);
         musicRects[2].set(nextCx - r, cy - r, nextCx + r, cy + r);
+        // Barra inteira (texto + controles) aceita toque longo para
+        // o fluxo de acesso ao nome da música.
+        musicBarRect.set(w * 0.02f, h * 0.835f, nextCx + r + u * 2f, h * 0.975f);
     }
 
     private void drawMusicButton(Canvas canvas, float cx, float cy, float r, int kind) {
@@ -757,12 +820,19 @@ public class CapaView extends View {
     private float downY = 0f;
     private boolean longPressFired = false;
 
+    private boolean pressedMusicBar = false;
+
     private final Runnable longPressRunnable = new Runnable() {
         @Override public void run() {
-            if (pressedShortcut >= 0 && pressedShortcut < 5 && listener != null) {
+            if (listener == null) return;
+            if (pressedShortcut >= 0 && pressedShortcut < 5) {
                 longPressFired = true;
                 performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                 listener.onShortcutLongPress(pressedShortcut);
+            } else if (pressedMusicBar) {
+                longPressFired = true;
+                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                listener.onMusicLongPress();
             }
         }
     };
@@ -785,26 +855,31 @@ public class CapaView extends View {
                 downY = y;
                 longPressFired = false;
                 pressedShortcut = shortcutAt(x, y);
-                // Toque longo só nos botões editáveis (0..4); a grade é fixa.
-                if (pressedShortcut >= 0 && pressedShortcut < 5) {
+                // Toque longo nos botões editáveis (0..4; a grade é
+                // fixa) e na barra de música (acesso ao nome da faixa).
+                pressedMusicBar = pressedShortcut < 0 && musicBarRect.contains(x, y);
+                if ((pressedShortcut >= 0 && pressedShortcut < 5) || pressedMusicBar) {
                     touchHandler.postDelayed(longPressRunnable, 550L);
                 }
                 return true;
             case MotionEvent.ACTION_MOVE:
                 // Arrastou para longe: não é mais toque longo.
-                if (pressedShortcut >= 0
+                if ((pressedShortcut >= 0 || pressedMusicBar)
                         && Math.hypot(x - downX, y - downY) > dp(24)) {
                     touchHandler.removeCallbacks(longPressRunnable);
                     pressedShortcut = -1;
+                    pressedMusicBar = false;
                 }
                 return true;
             case MotionEvent.ACTION_CANCEL:
                 touchHandler.removeCallbacks(longPressRunnable);
                 pressedShortcut = -1;
+                pressedMusicBar = false;
                 return true;
             case MotionEvent.ACTION_UP:
                 touchHandler.removeCallbacks(longPressRunnable);
                 pressedShortcut = -1;
+                pressedMusicBar = false;
                 if (longPressFired) {
                     // O editor já abriu; o soltar não abre o app junto.
                     longPressFired = false;

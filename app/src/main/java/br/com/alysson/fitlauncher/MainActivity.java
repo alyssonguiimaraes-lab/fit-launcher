@@ -6,6 +6,7 @@ import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -13,6 +14,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -92,6 +94,14 @@ import java.util.Set;
  * e o Android escondia as opções — sobrava só FECHAR, sem conectar
  * nem entrar na SIMULAÇÃO. Agora Bluetooth (quando houver), Wi-Fi
  * e SIMULAÇÃO estão sempre acessíveis, em qualquer aparelho.
+ *
+ * v6.0: música de verdade na capa. MediaListenerService próprio:
+ * com o "acesso a notificações" concedido, a sessão de mídia ativa
+ * (Spotify, YouTube Music) entrega título, artista, capa do álbum
+ * e posição, e a barra mostra a faixa real com controles pela
+ * sessão. Sem a concessão, segue como antes (teclas de mídia e
+ * texto de convite); toque longo na barra abre o fluxo de
+ * concessão com explicação. O serviço não lê notificações.
  */
 public class MainActivity extends Activity implements LocationListener,
         CapaView.Listener, ObdManager.Listener, ShortcutEditorView.Listener,
@@ -155,6 +165,35 @@ public class MainActivity extends Activity implements LocationListener,
 
     private ObdManager obd;
     private AudioManager audioManager;
+    // v6.0: sessão de mídia acompanhada ao vivo (callbacks), para a
+    // barra trocar de faixa/pausar sem esperar o tick de 500 ms.
+    private MediaController watchedController;
+    private boolean sessionsListenerRegistered = false;
+    private final MediaSessionManager.OnActiveSessionsChangedListener
+            sessionsChangedListener =
+            new MediaSessionManager.OnActiveSessionsChangedListener() {
+                @Override
+                public void onActiveSessionsChanged(List<MediaController> controllers) {
+                    refreshCapa();
+                }
+            };
+    private final MediaController.Callback mediaCallback =
+            new MediaController.Callback() {
+                @Override
+                public void onMetadataChanged(MediaMetadata metadata) {
+                    refreshCapa();
+                }
+
+                @Override
+                public void onPlaybackStateChanged(PlaybackState state) {
+                    refreshCapa();
+                }
+
+                @Override
+                public void onSessionDestroyed() {
+                    refreshCapa();
+                }
+            };
     private boolean discovering = false;
     private final List<BluetoothDevice> foundDevices = new ArrayList<>();
 
@@ -177,6 +216,7 @@ public class MainActivity extends Activity implements LocationListener,
         if (splashView != null) splashView.start();
         hideSystemUi();
         loadApps();
+        registerSessionsListener();
         handler.post(tick);
         startLocation();
         registerDiscoveryReceiver();
@@ -188,6 +228,7 @@ public class MainActivity extends Activity implements LocationListener,
         resumed = true;
         hideSystemUi();
         loadApps();
+        registerSessionsListener();
         refreshCapa();
         if (quickPanel != null) quickPanel.refreshStates();
         refreshFitLab();
@@ -203,6 +244,8 @@ public class MainActivity extends Activity implements LocationListener,
     protected void onDestroy() {
         if (splashView != null) splashView.cancel();
         handler.removeCallbacks(tick);
+        unregisterSessionsListener();
+        watchController(null);
         stopDiscovery();
         try { unregisterReceiver(discoveryReceiver); } catch (Exception ignored) {}
         if (locationManager != null) {
@@ -515,16 +558,76 @@ public class MainActivity extends Activity implements LocationListener,
         capaView.invalidate();
     }
 
-    // ---------- Música (sessão de mídia quando acessível + teclas) ----------
+    // ---------- Música de verdade (v6.0: sessão via listener) ----------
+
+    private ComponentName mediaListenerComponent() {
+        return new ComponentName(this, MediaListenerService.class);
+    }
+
+    /** O Alysson já concedeu o "acesso a notificações" ao app? */
+    private boolean notificationAccessGranted() {
+        try {
+            String enabled = Settings.Secure.getString(getContentResolver(),
+                    "enabled_notification_listeners");
+            if (enabled == null) return false;
+            String flat = mediaListenerComponent().flattenToString();
+            String flatShort = mediaListenerComponent().flattenToShortString();
+            for (String part : enabled.split(":")) {
+                if (part.equals(flat) || part.equals(flatShort)) return true;
+            }
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void registerSessionsListener() {
+        if (sessionsListenerRegistered || !notificationAccessGranted()) return;
+        try {
+            MediaSessionManager manager =
+                    (MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
+            if (manager == null) return;
+            manager.addOnActiveSessionsChangedListener(
+                    sessionsChangedListener, mediaListenerComponent(), handler);
+            sessionsListenerRegistered = true;
+        } catch (Exception ignored) {
+            // Sem acesso, a barra segue pelo caminho antigo.
+        }
+    }
+
+    private void unregisterSessionsListener() {
+        if (!sessionsListenerRegistered) return;
+        try {
+            MediaSessionManager manager =
+                    (MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
+            if (manager != null) {
+                manager.removeOnActiveSessionsChangedListener(sessionsChangedListener);
+            }
+        } catch (Exception ignored) {}
+        sessionsListenerRegistered = false;
+    }
+
+    /** Acompanha uma sessão só, sem vazar callback da anterior. */
+    private void watchController(MediaController controller) {
+        if (watchedController == controller) return;
+        if (watchedController != null) {
+            try { watchedController.unregisterCallback(mediaCallback); }
+            catch (Exception ignored) {}
+        }
+        watchedController = controller;
+        if (watchedController != null) {
+            try { watchedController.registerCallback(mediaCallback, handler); }
+            catch (Exception ignored) {}
+        }
+    }
 
     private void refreshMusicState() {
         MediaController controller = activeMediaController();
+        watchController(controller);
         if (controller != null) {
             PlaybackState state = controller.getPlaybackState();
             int stateCode = state != null ? state.getState()
                     : PlaybackState.STATE_NONE;
-            capaView.musicPlaying = stateCode == PlaybackState.STATE_PLAYING
-                    || stateCode == PlaybackState.STATE_BUFFERING;
             MediaMetadata metadata = controller.getMetadata();
             String title = metadata != null
                     ? metadata.getString(MediaMetadata.METADATA_KEY_TITLE) : null;
@@ -532,32 +635,108 @@ public class MainActivity extends Activity implements LocationListener,
                 title = metadata.getString(
                         MediaMetadata.METADATA_KEY_DISPLAY_TITLE);
             }
-            String artist = metadata != null
-                    ? metadata.getString(MediaMetadata.METADATA_KEY_ARTIST) : null;
             if (title != null && !title.trim().isEmpty()) {
-                capaView.musicTitle = title;
-                capaView.musicStatus = artist != null && !artist.trim().isEmpty()
-                        ? artist : "Tocando agora";
+                String artist = metadata.getString(
+                        MediaMetadata.METADATA_KEY_ARTIST);
+                if (artist == null || artist.trim().isEmpty()) {
+                    artist = metadata.getString(
+                            MediaMetadata.METADATA_KEY_ALBUM_ARTIST);
+                }
+                String album = metadata.getString(
+                        MediaMetadata.METADATA_KEY_ALBUM);
+                capaView.musicHasTrack = true;
+                capaView.musicPlaying = stateCode == PlaybackState.STATE_PLAYING
+                        || stateCode == PlaybackState.STATE_BUFFERING;
+                capaView.musicTitle = title.trim();
+                StringBuilder status = new StringBuilder();
+                if (artist != null && !artist.trim().isEmpty()) {
+                    status.append(artist.trim());
+                }
+                if (album != null && !album.trim().isEmpty()
+                        && !album.trim().equalsIgnoreCase(title.trim())) {
+                    if (status.length() > 0) status.append(" · ");
+                    status.append(album.trim());
+                }
+                if (status.length() == 0) {
+                    status.append(capaView.musicPlaying
+                            ? "Tocando agora" : "Pausado");
+                } else if (!capaView.musicPlaying
+                        && stateCode == PlaybackState.STATE_PAUSED) {
+                    status.append(" · pausado");
+                }
+                capaView.musicStatus = status.toString();
+                capaView.musicArt = albumArt(metadata);
+                capaView.musicProgress = trackProgress(state, metadata);
                 return;
             }
         }
+        // Nada tocando (ou sem acesso à sessão): texto de convite,
+        // sem inventar faixa. Sem o acesso concedido, a segunda
+        // linha ensina o caminho para o nome da música aparecer.
+        capaView.musicHasTrack = false;
         capaView.musicPlaying = false;
+        capaView.musicArt = null;
+        capaView.musicProgress = -1f;
         capaView.musicTitle = "Música";
-        capaView.musicStatus = "Toque em ▶ para controlar o app de música";
+        capaView.musicStatus = notificationAccessGranted()
+                ? "Toque em ▶ para controlar o app de música"
+                : "Segure aqui para mostrar o nome da música";
+    }
+
+    /** Capa do álbum da sessão, reduzida para não pesar na capa. */
+    private Bitmap albumArt(MediaMetadata metadata) {
+        if (metadata == null) return null;
+        Bitmap art = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
+        if (art == null) art = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART);
+        if (art == null) {
+            art = metadata.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON);
+        }
+        if (art == null || art.isRecycled()) return null;
+        int max = 256;
+        if (art.getWidth() <= max && art.getHeight() <= max) return art;
+        float scale = Math.min((float) max / art.getWidth(),
+                (float) max / art.getHeight());
+        try {
+            return Bitmap.createScaledBitmap(art,
+                    Math.max(1, Math.round(art.getWidth() * scale)),
+                    Math.max(1, Math.round(art.getHeight() * scale)), true);
+        } catch (Exception e) {
+            return art;
+        }
+    }
+
+    /** Posição/duração da faixa (0..1), ou -1 se a sessão não informa. */
+    private float trackProgress(PlaybackState state, MediaMetadata metadata) {
+        if (state == null || metadata == null) return -1f;
+        long duration = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION);
+        if (duration <= 0) return -1f;
+        long position = state.getPosition();
+        if (position < 0) return -1f;
+        if (state.getState() == PlaybackState.STATE_PLAYING) {
+            long elapsed = android.os.SystemClock.elapsedRealtime()
+                    - state.getLastPositionUpdateTime();
+            if (elapsed > 0) {
+                position += (long) (elapsed * state.getPlaybackSpeed());
+            }
+        }
+        float progress = (float) position / (float) duration;
+        return Math.max(0f, Math.min(1f, progress));
     }
 
     /**
-     * Sessão de mídia ativa, quando o Android permite enxergar. Sem
-     * acesso especial, getActiveSessions lança SecurityException: o
-     * título some da barra e os botões funcionam por teclas de mídia
-     * (key events), como nas versões anteriores.
+     * Sessão de mídia ativa. Com o acesso a notificações concedido,
+     * o Android entrega as sessões ao componente do nosso listener;
+     * sem ele, getActiveSessions lança SecurityException e a barra
+     * segue só com teclas de mídia, como nas versões anteriores.
      */
     private MediaController activeMediaController() {
+        if (!notificationAccessGranted()) return null;
         try {
             MediaSessionManager manager =
                     (MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
             if (manager == null) return null;
-            List<MediaController> sessions = manager.getActiveSessions(null);
+            List<MediaController> sessions =
+                    manager.getActiveSessions(mediaListenerComponent());
             if (sessions == null || sessions.isEmpty()) return null;
             MediaController paused = null;
             for (MediaController controller : sessions) {
@@ -575,6 +754,61 @@ public class MainActivity extends Activity implements LocationListener,
             return paused != null ? paused : sessions.get(0);
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    /**
+     * Toque longo na barra de música: fluxo de concessão do acesso
+     * a notificações, com explicação curta. Já concedido, só avisa
+     * e oferece abrir a tela do sistema para revisar.
+     */
+    @Override
+    public void onMusicLongPress() {
+        boolean granted = notificationAccessGranted();
+        new AlertDialog.Builder(this)
+                .setTitle(granted
+                        ? "Nome da música ativado"
+                        : "Mostrar o nome da música")
+                .setMessage(granted
+                        ? "O acesso já está concedido: a capa mostra "
+                                + "título, artista e capa da faixa do "
+                                + "Spotify ou do YouTube Music."
+                        : "Para a capa mostrar o nome da música que está "
+                                + "tocando (título, artista e capa do "
+                                + "álbum), o Android pede o acesso a "
+                                + "notificações do Fit Launcher.\n\n"
+                                + "Na tela seguinte, toque em "
+                                + "\"Fit Launcher — nome da música\" e "
+                                + "ative. O app não lê suas notificações; "
+                                + "o acesso só destrava a leitura da "
+                                + "sessão de mídia. Sem ele, os botões "
+                                + "continuam funcionando, só sem o nome "
+                                + "da faixa.")
+                .setPositiveButton(granted ? "Abrir configurações" : "Ativar agora",
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                openNotificationAccessSettings();
+                            }
+                        })
+                .setNegativeButton("Agora não", null)
+                .show();
+    }
+
+    private void openNotificationAccessSettings() {
+        try {
+            startActivity(new Intent(
+                    Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_SETTINGS));
+            } catch (Exception ignored) {
+                Toast.makeText(this,
+                        "Abra Configurações > Apps > Acesso especial > "
+                                + "Acesso a notificações e ative o "
+                                + "Fit Launcher.",
+                        Toast.LENGTH_LONG).show();
+            }
         }
     }
 

@@ -1,4 +1,4 @@
-# Fit Launcher v5.9
+# Fit Launcher v6.0
 
 Launcher (tela inicial) para central multimídia Android, feito para o
 Honda Fit 2006 do Alysson. Java puro, sem bibliotecas externas, APK leve.
@@ -7,10 +7,10 @@ código, imagens ou textos de nenhum produto comercial. A tela "capa"
 (gosma vermelha) é desenho próprio em código/Canvas, com render
 próprio do Honda Fit preto realista no centro.
 
-- **Pacote:** `br.com.alysson.fitlauncher` · versão 5.9 (versionCode 15)
+- **Pacote:** `br.com.alysson.fitlauncher` · versão 6.0 (versionCode 16)
 - **Compatibilidade:** Android 6 ou superior (minSdk 23), targetSdk 33,
   tela horizontal (landscape), layout responsivo — sem resolução fixa.
-- **Arquivo pronto:** `FitLauncher-v5.9.apk` (assinado com a mesma chave de
+- **Arquivo pronto:** `FitLauncher-v6.0.apk` (assinado com a mesma chave de
   debug local das versões anteriores — instala por cima sem desinstalar)
 - **Permissões:**
   - localização (precisa e aproximada): velocímetro por GPS e, até o
@@ -28,21 +28,63 @@ próprio do Honda Fit preto realista no centro.
     adaptador. O app não fala com nenhum servidor externo;
   - `WRITE_SETTINGS` (acesso especial opcional, concedido nas
     Configurações): só para o brilho do painel rápido valer para a
-    central inteira. Sem ele, o brilho vale na janela do app.
+    central inteira. Sem ele, o brilho vale na janela do app;
+  - acesso a notificações (acesso especial opcional, v6.0,
+    concedido nas Configurações): destrava a leitura da sessão de
+    mídia ativa para a capa mostrar título, artista e capa da
+    faixa. O app **não lê notificações** e nenhum dado sai do
+    aparelho. Sem ele, a música segue por teclas de mídia, sem o
+    nome da faixa.
   - Sem nenhuma dessas permissões o launcher abre e funciona; só o
     recurso correspondente fica desligado, com aviso na tela.
 - **Estudo da rota de sobreposição:** ver `ESTUDO-SOBREPOSICAO.md`
   (registro histórico; o recurso foi removido na v5.3).
-- **Aviso honesto:** a v5.9 foi compilada e verificada (assinatura
-  idêntica à da v5.8, pacote, versão, permissões e prévia fora do
-  aparelho), mas ainda **não foi testada no LDPlayer, em central
-  real nem com adaptador real** (Bluetooth ou Wi-Fi). Foi o teste da
-  v5.8 no LDPlayer que revelou o bug corrigido aqui: o diálogo do
-  OBD2 só mostrava FECHAR. O teste de verdade é tocar na pílula
-  OBD2 no LDPlayer e entrar na SIMULAÇÃO, e depois na multimídia
-  do Fit com o adaptador. Se algo travar, a v5.8 continua guardada
-  aqui para voltar (desinstalando a v5.9 antes, pois o Android não
-  instala versão antiga por cima).
+- **Aviso honesto:** a v6.0 foi compilada e verificada (assinatura
+  idêntica à da v5.9, pacote, versão, serviço de mídia no manifesto
+  e prévia fora do aparelho), mas ainda **não foi testada na
+  multimídia real**. A v5.9 já roda na central do Alysson com OBD2
+  conectado — foi nela que apareceu o problema corrigido aqui: a
+  música tocava no Spotify e a capa só mostrava o texto genérico,
+  sem nome da faixa. O teste de verdade é instalar a v6.0 por cima,
+  conceder o acesso a notificações (toque longo na barra de
+  música) e tocar uma faixa no Spotify/YouTube Music. Se algo
+  travar, a v5.9 continua guardada aqui para voltar (desinstalando
+  a v6.0 antes, pois o Android não instala versão antiga por cima).
+
+## O que mudou na v6.0
+
+**Música de verdade na capa.** Relato do Alysson com foto da
+central: a música tocava no Spotify, mas a tela principal só
+mostrava "Música / Toque em ▶ para controlar o app de música" —
+sem nome da faixa. Sem o acesso especial, o Android esconde a
+sessão de mídia dos outros apps; sobravam só as teclas de mídia.
+
+- **Leitor de mídia próprio** (`MediaListenerService`, na nossa
+  chave — a ideia que existia na antiga v4.1 excluída, refeita
+  aqui): com o **acesso a notificações** concedido, a sessão ativa
+  do Spotify/YouTube Music entrega **título, artista, álbum, capa
+  do álbum, estado e posição/duração**.
+- A **barra de música** mostra a faixa real: miniatura da capa do
+  álbum (quando a sessão informa), título e artista truncados com
+  "…" sem passar por baixo dos botões, barrinha de progresso
+  quando há posição/duração, e anterior/play-pause/próxima pela
+  própria sessão (fallback para teclas de mídia como antes).
+  Troca de faixa e pausa atualizam na hora, por callbacks da
+  sessão — sem esperar o próximo ciclo da capa.
+- **Fluxo de concessão sem travar:** sem o acesso, a barra ensina
+  o caminho ("Segure aqui para mostrar o nome da música"); toque
+  longo na barra abre a explicação em pt-BR e o botão **Ativar
+  agora**, que leva à tela do sistema. Lá é tocar em
+  **"Fit Launcher — nome da música"** e ativar. O serviço não lê
+  notificações; o acesso só destrava a sessão de mídia.
+- Nada tocando (ou sem concessão): volta o texto de convite, sem
+  inventar faixa.
+- Prévia em `previa-musica-v6.0.png` (1280×720, composição fora
+  do aparelho, faixa de exemplo rotulada).
+
+Todo o resto segue igual à v5.9: iniciação, capa, painel rápido,
+atalhos editáveis, FIT LAB, OBD2 — sem painel flutuante, sem
+mapa/disco.
 
 ## O que mudou na v5.9
 
@@ -478,7 +520,7 @@ A v5.9 é assinada com a **mesma chave** das versões anteriores: basta
 instalar por cima da v5.8 (ou de qualquer versão anterior), sem
 desinstalar e sem perder a definição de launcher padrão.
 
-1. Baixe o `FitLauncher-v5.9.apk` direto na central pelo navegador (Wi-Fi
+1. Baixe o `FitLauncher-v6.0.apk` direto na central pelo navegador (Wi-Fi
    roteado do celular) ou copie para um pendrive e conecte na central.
 2. Abra o arquivo baixado (ou pelo **gerenciador de arquivos**, no caso
    do pendrive) e toque nele.
@@ -509,7 +551,7 @@ antes (o Android não instala versão mais antiga por cima).
 ## Como compilar de novo
 
 Sem Gradle: o `build.sh` usa `aapt2 + javac + d8 + zipalign + apksigner`
-e gera o `FitLauncher-v5.9.apk` (versionCode 15 / versão 5.9).
+e gera o `FitLauncher-v6.0.apk` (versionCode 15 / versão 5.9).
 
 Requisitos: JDK 17 e Android SDK com `platforms;android-33` e
 `build-tools;33.0.2`. Nesta máquina eles já estão em `tools/` (JDK 17 e

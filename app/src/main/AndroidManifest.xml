@@ -75,5 +75,21 @@
             </intent-filter>
         </activity>
 
+        <!-- Leitor de mídia (v6.0): com o "acesso a notificações"
+             concedido pelo usuário nas Configurações, o Android
+             libera as sessões de mídia ativas e a capa mostra
+             título/artista/capa da faixa (Spotify, YouTube Music).
+             O serviço não lê notificações; só destrava a sessão.
+             Sem a concessão, a música segue por teclas de mídia. -->
+        <service
+            android:name=".MediaListenerService"
+            android:label="Fit Launcher — nome da música"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
     </application>
 </manifest>
