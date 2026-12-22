@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.EditText;
 import android.widget.TextView;
 
 /**
@@ -28,6 +29,11 @@ class PersonalizeView extends FrameLayout {
     static final String KEY_WEATHER_GPS = "clima_gps";
     static final String KEY_MINI_YOUTUBE = "mini_youtube";
     static final String KEY_GAUGES = "medidores";
+    static final String KEY_SLIME = "gosma";
+    static final String KEY_CAR = "carro_capa";
+    static final String KEY_WEATHER_SHOW = "clima_mostrar";
+    static final String KEY_SPEED = "velocidade_mostrar";
+    static final String KEY_GREETING = "saudacao";
 
     static final String[] THEME_NAMES = {
             "Vermelho gosma", "Azul elétrico", "Verde neon",
@@ -132,6 +138,38 @@ class PersonalizeView extends FrameLayout {
         toggles.addView(gaugesButton, weight());
         content.addView(toggles);
 
+        content.addView(section("Elementos da capa"));
+        LinearLayout elements1 = row();
+        elements1.addView(toggleButton("Gosma", KEY_SLIME), weight());
+        elements1.addView(toggleButton("Carro", KEY_CAR), weight());
+        elements1.addView(toggleButton("Clima", KEY_WEATHER_SHOW), weight());
+        content.addView(elements1);
+        LinearLayout elements2 = row();
+        elements2.addView(toggleButton("Velocidade", KEY_SPEED), weight());
+        content.addView(elements2);
+
+        content.addView(section("Saudação na capa"));
+        final EditText greetingInput = new EditText(getContext());
+        greetingInput.setText(prefs.getString(KEY_GREETING, ""));
+        greetingInput.setHint("Ex.: Boa viagem, Alysson");
+        greetingInput.setTextColor(Color.WHITE);
+        greetingInput.setHintTextColor(Color.parseColor("#8A6A72"));
+        greetingInput.setSingleLine(true);
+        content.addView(greetingInput, new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, dp(52)));
+        Button saveGreeting = choice("Salvar saudação", false);
+        saveGreeting.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) {
+                prefs.edit().putString(KEY_GREETING,
+                        greetingInput.getText().toString().trim()).apply();
+                changed();
+            }
+        });
+        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, dp(52));
+        saveLp.topMargin = dp(8);
+        content.addView(saveGreeting, saveLp);
+
         Button close = choice("Fechar", false);
         close.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { close(); }
@@ -140,6 +178,13 @@ class PersonalizeView extends FrameLayout {
                 LayoutParams.MATCH_PARENT, dp(52));
         closeLp.topMargin = dp(20);
         content.addView(close, closeLp);
+    }
+
+    private Button toggleButton(String label, final String key) {
+        final boolean on = prefs.getBoolean(key, true);
+        Button button = choice(label + ": " + (on ? "ligado" : "desligado"), on);
+        button.setOnClickListener(toggle(key, !on));
+        return button;
     }
 
     private OnClickListener toggle(final String key, final boolean value) {

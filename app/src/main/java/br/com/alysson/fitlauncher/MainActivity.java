@@ -421,6 +421,16 @@ public class MainActivity extends Activity implements LocationListener,
         if (capaView != null) {
             capaView.showGauges = prefs.getBoolean(
                     PersonalizeView.KEY_GAUGES, true);
+            capaView.showSlime = prefs.getBoolean(
+                    PersonalizeView.KEY_SLIME, true);
+            capaView.showCar = prefs.getBoolean(
+                    PersonalizeView.KEY_CAR, true);
+            capaView.showWeather = prefs.getBoolean(
+                    PersonalizeView.KEY_WEATHER_SHOW, true);
+            capaView.showSpeed = prefs.getBoolean(
+                    PersonalizeView.KEY_SPEED, true);
+            capaView.greeting = prefs.getString(
+                    PersonalizeView.KEY_GREETING, "");
             capaView.invalidate();
         }
         if (miniYoutube != null) {

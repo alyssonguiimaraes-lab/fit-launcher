@@ -70,6 +70,11 @@ public class CapaView extends View {
     static int ACCENT = Color.parseColor("#C8102E");
     static int ACCENT_BRIGHT = Color.parseColor("#FF2A44");
     public boolean showGauges = true;
+    public boolean showSlime = true;
+    public boolean showCar = true;
+    public boolean showWeather = true;
+    public boolean showSpeed = true;
+    public String greeting = "";
     private static final int TEXT = Color.parseColor("#F2F2F2");
     private static final int MUTED = Color.parseColor("#B8A9AC");
     private static final int DARK_RED = Color.parseColor("#2A0208");
@@ -171,12 +176,12 @@ public class CapaView extends View {
         float u = Math.min(w, h) / 100f; // unidade base responsiva
 
         drawBackground(canvas, w, h);
-        drawCarImage(canvas, w, h, u);
-        drawSlime(canvas, w, h);
+        if (showCar) drawCarImage(canvas, w, h, u);
+        if (showSlime) drawSlime(canvas, w, h);
         drawQuickPanelHandle(canvas, w, h, u);
         drawTopBar(canvas, w, h, u);
         if (showGauges) drawGauges(canvas, w, h, u);
-        drawSpeedPanel(canvas, w, h, u);
+        if (showSpeed) drawSpeedPanel(canvas, w, h, u);
         drawConsumptionPanel(canvas, w, h, u);
         drawShortcuts(canvas, w, h, u);
         drawMusicBar(canvas, w, h, u);
@@ -342,10 +347,16 @@ public class CapaView extends View {
         textPaint.setTypeface(Typeface.DEFAULT);
         textPaint.setTextSize(u * 3.4f);
         canvas.drawText(dateText, w * 0.5f, h * 0.155f, textPaint);
+        if (greeting != null && !greeting.isEmpty()) {
+            textPaint.setColor(ACCENT_BRIGHT);
+            textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+            textPaint.setTextSize(u * 3.2f);
+            canvas.drawText(greeting, w * 0.5f, h * 0.195f, textPaint);
+        }
 
         // Clima no canto superior esquerdo, antes do relógio:
         // temperatura grande e, embaixo, cidade + condição.
-        if (weatherText != null && !weatherText.isEmpty()) {
+        if (showWeather && weatherText != null && !weatherText.isEmpty()) {
             String temp = weatherText;
             String detail = "";
             java.util.regex.Matcher m = java.util.regex.Pattern

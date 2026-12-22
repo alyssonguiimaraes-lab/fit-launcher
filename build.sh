@@ -21,7 +21,7 @@ rm -rf build && mkdir -p build/gen build/classes build/dex
   --manifest app/src/main/AndroidManifest.xml \
   --java build/gen \
   --min-sdk-version 23 --target-sdk-version 33 \
-  --version-code 33 --version-name 7.0 \
+  --version-code 34 --version-name 7.1 \
   build/res.zip
 
 # 2. Código Java -> .class (bytecode Java 8, compatível com Android antigo)
@@ -43,6 +43,6 @@ if [ ! -f debug.keystore ]; then
     -dname "CN=Fit Launcher Debug,O=Alysson,C=BR"
 fi
 "$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android \
-  --key-pass pass:android --out FitLauncher-v7.0.apk build/aligned.apk
+  --key-pass pass:android --out FitLauncher-v7.1.apk build/aligned.apk
 
-echo "OK: $(pwd)/FitLauncher-v7.0.apk"
+echo "OK: $(pwd)/FitLauncher-v7.1.apk"
