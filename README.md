@@ -1,4 +1,4 @@
-# Fit Launcher v6.0
+# Fit Launcher v6.3.1
 
 Launcher (tela inicial) para central multimídia Android, feito para o
 Honda Fit 2006 do Alysson. Java puro, sem bibliotecas externas, APK leve.
@@ -7,10 +7,10 @@ código, imagens ou textos de nenhum produto comercial. A tela "capa"
 (gosma vermelha) é desenho próprio em código/Canvas, com render
 próprio do Honda Fit preto realista no centro.
 
-- **Pacote:** `br.com.alysson.fitlauncher` · versão 6.0 (versionCode 16)
+- **Pacote:** `br.com.alysson.fitlauncher` · versão 6.3.1 (versionCode 20)
 - **Compatibilidade:** Android 6 ou superior (minSdk 23), targetSdk 33,
   tela horizontal (landscape), layout responsivo — sem resolução fixa.
-- **Arquivo pronto:** `FitLauncher-v6.0.apk` (assinado com a mesma chave de
+- **Arquivo pronto:** `FitLauncher-v6.3.1.apk` (assinado com a mesma chave de
   debug local das versões anteriores — instala por cima sem desinstalar)
 - **Permissões:**
   - localização (precisa e aproximada): velocímetro por GPS e, até o
@@ -25,7 +25,9 @@ próprio do Honda Fit preto realista no centro.
     painel do próprio sistema;
   - `INTERNET`/`ACCESS_NETWORK_STATE` (normais, v5.8): socket TCP
     local para o adaptador OBD2 Wi-Fi (ELM327) na rede do próprio
-    adaptador. O app não fala com nenhum servidor externo;
+    adaptador e, desde a v6.3, para buscar o clima de São Gonçalo
+    na Open-Meteo (grátis, sem chave) quando a central tem
+    internet. Nenhum dado pessoal é enviado;
   - `WRITE_SETTINGS` (acesso especial opcional, concedido nas
     Configurações): só para o brilho do painel rápido valer para a
     central inteira. Sem ele, o brilho vale na janela do app;
@@ -50,6 +52,20 @@ próprio do Honda Fit preto realista no centro.
   música) e tocar uma faixa no Spotify/YouTube Music. Se algo
   travar, a v5.9 continua guardada aqui para voltar (desinstalando
   a v6.0 antes, pois o Android não instala versão antiga por cima).
+
+## O que mudou até a v6.3.1
+
+- **v6.1 — memória do player:** apertar ▶ sem nada tocando abre o
+  último app de música usado (ou Spotify/YouTube Music), dá play e
+  volta sozinho para a capa.
+- **v6.2 — notificações do iPhone (ANCS):** com o iPhone pareado e
+  "Compartilhar notificações do sistema" ativado nele, WhatsApp,
+  ligação e alertas aparecem num aviso no topo da capa.
+- **v6.3 — clima e histórico:** temperatura e condição de São
+  Gonçalo na capa (Open-Meteo, atualiza a cada 30 min, guarda a
+  última leitura) e histórico de viagens no FIT LAB com resumo de
+  hoje, 7 e 30 dias (km, litros estimados e custo).
+- **v6.3.1 — clima no canto superior esquerdo,** antes do relógio.
 
 ## O que mudou na v6.0
 
@@ -520,7 +536,7 @@ A v5.9 é assinada com a **mesma chave** das versões anteriores: basta
 instalar por cima da v5.8 (ou de qualquer versão anterior), sem
 desinstalar e sem perder a definição de launcher padrão.
 
-1. Baixe o `FitLauncher-v6.0.apk` direto na central pelo navegador (Wi-Fi
+1. Baixe o `FitLauncher-v6.3.1.apk` direto na central pelo navegador (Wi-Fi
    roteado do celular) ou copie para um pendrive e conecte na central.
 2. Abra o arquivo baixado (ou pelo **gerenciador de arquivos**, no caso
    do pendrive) e toque nele.
@@ -551,7 +567,7 @@ antes (o Android não instala versão mais antiga por cima).
 ## Como compilar de novo
 
 Sem Gradle: o `build.sh` usa `aapt2 + javac + d8 + zipalign + apksigner`
-e gera o `FitLauncher-v6.0.apk` (versionCode 15 / versão 5.9).
+e gera o `FitLauncher-v6.3.1.apk` (versionCode 15 / versão 5.9).
 
 Requisitos: JDK 17 e Android SDK com `platforms;android-33` e
 `build-tools;33.0.2`. Nesta máquina eles já estão em `tools/` (JDK 17 e
