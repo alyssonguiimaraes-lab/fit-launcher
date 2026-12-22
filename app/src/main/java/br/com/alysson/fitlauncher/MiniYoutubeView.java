@@ -61,10 +61,15 @@ class MiniYoutubeView extends FrameLayout {
 
         webView = buildWebView(context);
         webView.setVisibility(GONE);
+        // O WebView nasce no tamanho grande e nunca muda de tamanho:
+        // encolher é só escala visual (transform), porque redimensionar
+        // o player incorporado faz o YouTube pausar o áudio.
         LayoutParams webLp = new LayoutParams(
                 LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
-        webLp.topMargin = dp(40);
+        webLp.gravity = Gravity.BOTTOM | Gravity.END;
         addView(webView, webLp);
+        setClipChildren(true);
+        setClipToPadding(true);
 
         bar = new LinearLayout(context);
         bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -94,6 +99,10 @@ class MiniYoutubeView extends FrameLayout {
         this.smallH = smallH;
         this.bigW = bigW;
         this.bigH = bigH;
+        LayoutParams webLp = (LayoutParams) webView.getLayoutParams();
+        webLp.width = bigW;
+        webLp.height = bigH - dp(40);
+        webView.setLayoutParams(webLp);
         applySize();
     }
 
@@ -188,6 +197,18 @@ class MiniYoutubeView extends FrameLayout {
         lp.rightMargin = dp(10);
         lp.bottomMargin = dp(10);
         setLayoutParams(lp);
+        // Encolher sem redimensionar o player: escala a partir do
+        // canto inferior direito, o áudio segue tocando.
+        if (bigW > 0) {
+            float scale = expanded ? 1f
+                    : Math.min((float) smallW / bigW,
+                            (float) smallH / Math.max(1, bigH - dp(40)));
+            webView.setPivotX(bigW);
+            webView.setPivotY(bigH - dp(40));
+            webView.setScaleX(scale);
+            webView.setScaleY(scale);
+        }
+        bar.setVisibility(expanded ? VISIBLE : GONE);
     }
 
     private int dp(float value) {
