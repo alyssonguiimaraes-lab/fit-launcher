@@ -873,6 +873,13 @@ public class MainActivity extends Activity implements LocationListener,
 
     @Override
     public void onMusic(int action) {
+        // v6.4.5: com vídeo tocando na mini janela, o play/pause da
+        // capa pausa e retoma o vídeo.
+        if (action == 1 && miniYoutube != null
+                && miniYoutube.isPlayingVideo()) {
+            miniYoutube.togglePlayPause();
+            return;
+        }
         int keyCode = action == 0 ? KeyEvent.KEYCODE_MEDIA_PREVIOUS
                 : action == 2 ? KeyEvent.KEYCODE_MEDIA_NEXT
                 : KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;

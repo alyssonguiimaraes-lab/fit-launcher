@@ -188,6 +188,21 @@ class MiniYoutubeView extends FrameLayout {
         return expanded;
     }
 
+    boolean isPlayingVideo() {
+        return playing;
+    }
+
+    /** Play/pause do vídeo pelo botão de mídia da capa. */
+    void togglePlayPause() {
+        if (!playing) return;
+        webView.evaluateJavascript(
+                "(function(){var v=document.querySelector('video');"
+                        + "if(!v)return 'sem-video';"
+                        + "if(v.paused){v.play();return 'tocando';}"
+                        + "v.pause();return 'pausado';})()",
+                null);
+    }
+
     private void applySize() {
         LayoutParams lp = (LayoutParams) getLayoutParams();
         if (lp == null) return;
