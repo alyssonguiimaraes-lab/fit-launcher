@@ -2105,6 +2105,10 @@ public class MainActivity extends Activity implements LocationListener,
     public void onLocationChanged(Location location) {
         if (location != null) {
             lastLocationAt = System.currentTimeMillis();
+            if (weather != null) {
+                weather.updateLocation(location.getLatitude(),
+                        location.getLongitude());
+            }
             if (location.hasSpeed()) {
                 gpsSpeedKmh = Math.max(0, Math.round(location.getSpeed() * 3.6f));
             }

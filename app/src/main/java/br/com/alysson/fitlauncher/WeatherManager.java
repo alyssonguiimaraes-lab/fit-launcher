@@ -2,6 +2,8 @@ package br.com.alysson.fitlauncher;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.location.Address;
+import android.location.Geocoder;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -15,10 +17,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * v6.3: clima na capa via Open-Meteo (grátis, sem chave), usando a
- * internet da central (roteador do iPhone). São Gonçalo como ponto
- * fixo; atualiza a cada 30 minutos e guarda a última leitura para
- * mostrar mesmo sem internet no momento.
+ * Clima na capa via Open-Meteo (grátis, sem chave), usando a
+ * internet da central (roteador do iPhone). Desde a v6.5 acompanha
+ * o GPS do carro: cidade e temperatura de onde ele está, com São
+ * Gonçalo como ponto de partida sem sinal. Atualiza a cada 30
+ * minutos ou ao andar mais de 5 km, e guarda a última leitura.
  */
 class WeatherManager {
 
@@ -30,11 +33,12 @@ class WeatherManager {
     private static final String KEY_TEXT = "clima_texto";
     private static final String KEY_AT = "clima_em";
     private static final long REFRESH_MS = 30L * 60L * 1000L;
-    // Santa Isabel, São Gonçalo/RJ
-    private static final String URL_OPEN_METEO =
-            "https://api.open-meteo.com/v1/forecast?latitude=-22.8268"
-                    + "&longitude=-43.0634&current=temperature_2m,weather_code"
-                    + "&timezone=America%2FSao_Paulo";
+    // Ponto de partida sem GPS: Santa Isabel, São Gonçalo/RJ
+    private double latitude = -22.8268;
+    private double longitude = -43.0634;
+    private String city = "São Gonçalo";
+    private double fetchedLat = 0;
+    private double fetchedLon = 0;
 
     private final Context context;
     private final Listener listener;
@@ -46,8 +50,30 @@ class WeatherManager {
         this.listener = listener;
     }
 
+    /** Posição do GPS: clima passa a ser de onde o carro está. */
+    void updateLocation(double lat, double lon) {
+        latitude = lat;
+        longitude = lon;
+        double movedKm = distanceKm(lat, lon, fetchedLat, fetchedLon);
+        if (movedKm > 5) refreshIfStale(true);
+    }
+
+    private double distanceKm(double lat1, double lon1,
+                              double lat2, double lon2) {
+        if (lat2 == 0 && lon2 == 0) return 999;
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLon = Math.toRadians(lon2 - lon1);
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(Math.toRadians(lat1))
+                * Math.cos(Math.toRadians(lat2))
+                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    void refreshIfStale() { refreshIfStale(false); }
+
     /** Mostra o cache e busca de novo se estiver velho. */
-    void refreshIfStale() {
+    void refreshIfStale(boolean force) {
         SharedPreferences prefs =
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String cached = prefs.getString(KEY_TEXT, "");
@@ -55,7 +81,7 @@ class WeatherManager {
             listener.onWeather(cached);
         }
         long at = prefs.getLong(KEY_AT, 0L);
-        if (fetching || System.currentTimeMillis() - at < REFRESH_MS) return;
+        if (fetching || (!force && System.currentTimeMillis() - at < REFRESH_MS)) return;
         fetching = true;
         new Thread(new Runnable() {
             @Override public void run() {
@@ -77,7 +103,11 @@ class WeatherManager {
     private String fetch() {
         HttpURLConnection conn = null;
         try {
-            conn = (HttpURLConnection) new URL(URL_OPEN_METEO).openConnection();
+            String url = "https://api.open-meteo.com/v1/forecast?latitude="
+                    + latitude + "&longitude=" + longitude
+                    + "&current=temperature_2m,weather_code"
+                    + "&timezone=America%2FSao_Paulo";
+            conn = (HttpURLConnection) new URL(url).openConnection();
             conn.setConnectTimeout(6000);
             conn.setReadTimeout(6000);
             BufferedReader reader = new BufferedReader(new InputStreamReader(
@@ -93,13 +123,30 @@ class WeatherManager {
             if (!temp.find()) return null;
             double t = Double.parseDouble(temp.group(1));
             int c = code.find() ? Integer.parseInt(code.group(1)) : -1;
+            fetchedLat = latitude;
+            fetchedLon = longitude;
             return String.format(Locale.forLanguageTag("pt-BR"),
-                    "São Gonçalo  %.0f°C  %s", t, describe(c));
+                    "%s  %.0f°C  %s", cityName(), t, describe(c));
         } catch (Exception e) {
             return null;
         } finally {
             if (conn != null) conn.disconnect();
         }
+    }
+
+    /** Nome da cidade pela posição; sem resposta, mantém o último. */
+    private String cityName() {
+        try {
+            java.util.List<Address> found = new Geocoder(context,
+                    Locale.forLanguageTag("pt-BR"))
+                    .getFromLocation(latitude, longitude, 1);
+            if (found != null && !found.isEmpty()) {
+                String name = found.get(0).getLocality();
+                if (name == null) name = found.get(0).getSubAdminArea();
+                if (name != null && !name.isEmpty()) city = name;
+            }
+        } catch (Exception ignored) {}
+        return city;
     }
 
     private String describe(int code) {
