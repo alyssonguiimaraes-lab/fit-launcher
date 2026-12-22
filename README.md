@@ -650,3 +650,12 @@ launcher-fit/
 │   └── res/mipmap-*/ic_launcher.png
 └── tools/                    # JDK 17 + Android SDK locais (não é código do app)
 ```
+
+## Estrutura do repositório
+
+- `app/` — código-fonte (Java puro, sem bibliotecas externas)
+- `build.sh` — compila e assina o APK
+- `FitLauncher-v6.4.8.apk` — versão atual, pronta para instalar
+- `releases/` — APKs das versões anteriores
+- `docs/` — estudos e prévias das telas
+- `assets/` — ícone do app
