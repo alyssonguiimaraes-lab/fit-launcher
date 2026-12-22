@@ -338,10 +338,32 @@ public class CapaView extends View {
         textPaint.setTypeface(Typeface.DEFAULT);
         textPaint.setTextSize(u * 3.4f);
         canvas.drawText(dateText, w * 0.5f, h * 0.155f, textPaint);
+
+        // Clima no canto superior esquerdo, antes do relógio:
+        // temperatura grande e, embaixo, cidade + condição.
         if (weatherText != null && !weatherText.isEmpty()) {
-            textPaint.setColor(Color.parseColor("#FF8FA3"));
-            textPaint.setTextSize(u * 3.6f);
-            canvas.drawText(weatherText, w * 0.5f, h * 0.195f, textPaint);
+            String temp = weatherText;
+            String detail = "";
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("^(.*?)\\s+(-?[0-9]+°C)\\s*(.*)$")
+                    .matcher(weatherText);
+            if (m.matches()) {
+                temp = m.group(2);
+                detail = (m.group(1) + "  " + m.group(3)).trim();
+            }
+            textPaint.setTextAlign(Paint.Align.LEFT);
+            textPaint.setColor(TEXT);
+            textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+            textPaint.setTextSize(u * 7.5f);
+            canvas.drawText(temp, u * 4f, h * 0.105f, textPaint);
+            if (!detail.isEmpty()) {
+                textPaint.setColor(Color.parseColor("#FF8FA3"));
+                textPaint.setTypeface(Typeface.DEFAULT);
+                textPaint.setTextSize(u * 3.4f);
+                canvas.drawText(fitText(detail, w * 0.30f),
+                        u * 4f, h * 0.155f, textPaint);
+            }
+            textPaint.setTextAlign(Paint.Align.CENTER);
         }
 
         // Pílula OBD2 (canto superior direito, tocável). A largura nasce do
