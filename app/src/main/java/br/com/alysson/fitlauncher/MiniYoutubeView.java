@@ -192,7 +192,9 @@ class MiniYoutubeView extends FrameLayout {
         openButton.setVisibility(GONE);
         webView.setVisibility(VISIBLE);
         bar.setVisibility(VISIBLE);
-        if (!playing && webView.getUrl() == null) {
+        String current = webView.getUrl();
+        if (!playing && (current == null || current.isEmpty()
+                || "about:blank".equals(current))) {
             webView.loadUrl("https://m.youtube.com");
         }
         applySize();
@@ -206,7 +208,9 @@ class MiniYoutubeView extends FrameLayout {
     void close() {
         playing = false;
         expanded = false;
+        webView.stopLoading();
         webView.loadUrl("about:blank");
+        webView.clearHistory();
         webView.setVisibility(GONE);
         bar.setVisibility(GONE);
         miniBar.setVisibility(GONE);
