@@ -167,6 +167,7 @@ public class MainActivity extends Activity implements LocationListener,
     private AudioManager audioManager;
     private AncsManager ancs;
     private WeatherManager weather;
+    private MiniYoutubeView miniYoutube;
     // v6.0: sessão de mídia acompanhada ao vivo (callbacks), para a
     // barra trocar de faixa/pausar sem esperar o tick de 500 ms.
     private MediaController watchedController;
@@ -296,6 +297,11 @@ public class MainActivity extends Activity implements LocationListener,
             splashView.finish();
             return;
         }
+        // Mini YouTube expandido: voltar encolhe para o cantinho.
+        if (miniYoutube != null && miniYoutube.isExpanded()) {
+            miniYoutube.shrink();
+            return;
+        }
         // Fecha o menu OBD2 se estiver aberto (para a busca também).
         if (obdMenu != null && obdMenu.isOpen()) {
             obdMenu.closeByUser();
@@ -407,6 +413,18 @@ public class MainActivity extends Activity implements LocationListener,
         root.addView(capaView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // Mini janela do YouTube (v6.4) no canto inferior direito,
+        // depois dos botões de mídia: botão pequeno, cresce para
+        // pesquisar e encolhe com o vídeo rodando.
+        miniYoutube = new MiniYoutubeView(this);
+        root.addView(miniYoutube, new FrameLayout.LayoutParams(
+                dp(170), dp(64)));
+        android.util.DisplayMetrics metrics =
+                getResources().getDisplayMetrics();
+        miniYoutube.setSizes(dp(170), dp(64),
+                (int) (metrics.widthPixels * 0.62f),
+                (int) (metrics.heightPixels * 0.72f));
 
         gridOverlay = buildGridOverlay();
         gridOverlay.setVisibility(View.GONE);
