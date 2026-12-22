@@ -166,6 +166,7 @@ public class MainActivity extends Activity implements LocationListener,
     private ObdManager obd;
     private AudioManager audioManager;
     private AncsManager ancs;
+    private WeatherManager weather;
     // v6.0: sessão de mídia acompanhada ao vivo (callbacks), para a
     // barra trocar de faixa/pausar sem esperar o tick de 500 ms.
     private MediaController watchedController;
@@ -245,6 +246,14 @@ public class MainActivity extends Activity implements LocationListener,
             }
         });
         ancs.start();
+        // v6.3: clima de São Gonçalo na capa (Open-Meteo).
+        weather = new WeatherManager(this, new WeatherManager.Listener() {
+            @Override public void onWeather(String text) {
+                capaView.weatherText = text;
+                capaView.invalidate();
+            }
+        });
+        weather.refreshIfStale();
     }
 
     @Override
@@ -254,6 +263,7 @@ public class MainActivity extends Activity implements LocationListener,
         hideSystemUi();
         loadApps();
         registerSessionsListener();
+        if (weather != null) weather.refreshIfStale();
         refreshCapa();
         if (quickPanel != null) quickPanel.refreshStates();
         refreshFitLab();

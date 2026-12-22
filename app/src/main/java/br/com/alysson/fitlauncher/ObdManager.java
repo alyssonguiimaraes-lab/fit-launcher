@@ -62,6 +62,7 @@ public class ObdManager {
     private static final String KEY_WIFI_PORT = "wifi_port";
     private static final String KEY_FUEL_PRICE = "preco_litro";
     private static final String KEY_PREV_KM = "viagem_anterior_km";
+    private static final String KEY_HISTORY = "historico_viagens";
     private static final String KEY_PREV_LITERS = "viagem_anterior_litros";
     private static final String KEY_PREV_MS = "viagem_anterior_ms";
     private static final String KEY_PREV_MAX = "viagem_anterior_max";
@@ -212,6 +213,60 @@ public class ObdManager {
                 .putLong(KEY_PREV_MS, tripElapsedMs())
                 .putInt(KEY_PREV_MAX, tripMaxSpeedKmh)
                 .apply();
+        // v6.3: histórico de viagens (últimas 30), uma por linha:
+        // epochMs;km;litros;duracaoMs;velMax
+        String entry = System.currentTimeMillis() + ";" + tripKm + ";"
+                + tripLiters + ";" + tripElapsedMs() + ";" + tripMaxSpeedKmh;
+        String history = prefs().getString(KEY_HISTORY, "");
+        String updated = history == null || history.isEmpty()
+                ? entry : entry + "\n" + history;
+        String[] lines = updated.split("\n");
+        if (lines.length > 30) {
+            StringBuilder trimmed = new StringBuilder();
+            for (int i = 0; i < 30; i++) {
+                if (i > 0) trimmed.append("\n");
+                trimmed.append(lines[i]);
+            }
+            updated = trimmed.toString();
+        }
+        prefs().edit().putString(KEY_HISTORY, updated).apply();
+    }
+
+    /** Resumo do histórico: hoje, 7 dias e 30 dias (km, L est., R$). */
+    public String tripHistorySummary() {
+        String history = prefs().getString(KEY_HISTORY, "");
+        if (history == null || history.isEmpty()) return "";
+        long now = System.currentTimeMillis();
+        double[] km = new double[3];
+        double[] liters = new double[3];
+        for (String line : history.split("\n")) {
+            String[] parts = line.split(";");
+            if (parts.length < 3) continue;
+            try {
+                long at = Long.parseLong(parts[0]);
+                double k = Double.parseDouble(parts[1]);
+                double l = Double.parseDouble(parts[2]);
+                long age = now - at;
+                if (age < 24L * 3600_000L) { km[0] += k; liters[0] += l; }
+                if (age < 7L * 24L * 3600_000L) { km[1] += k; liters[1] += l; }
+                if (age < 30L * 24L * 3600_000L) { km[2] += k; liters[2] += l; }
+            } catch (Exception ignored) {}
+        }
+        float price = fuelPricePerLiter();
+        StringBuilder out = new StringBuilder("HISTÓRICO:  ");
+        String[] labels = {"hoje", "7 dias", "30 dias"};
+        for (int i = 0; i < 3; i++) {
+            if (i > 0) out.append("   •   ");
+            out.append(labels[i]).append(" ")
+                    .append(String.format(java.util.Locale.forLanguageTag("pt-BR"),
+                            "%.1f km · %.2f L", km[i], liters[i]));
+            if (price > 0 && liters[i] > 0) {
+                out.append(String.format(
+                        java.util.Locale.forLanguageTag("pt-BR"),
+                        " · R$ %.2f", liters[i] * price));
+            }
+        }
+        return out.toString();
     }
 
     public boolean hasPreviousTrip() {

@@ -102,6 +102,7 @@ public class CapaView extends View {
     public float musicProgress = -1f;    // 0..1, -1 = sem posição
     public boolean musicHasTrack = false;
     // v6.2: aviso de notificação do iPhone (ANCS), some sozinho
+    public String weatherText = "";
     public String iphoneNotice = "";
     public long iphoneNoticeUntil = 0L;
 
@@ -337,6 +338,11 @@ public class CapaView extends View {
         textPaint.setTypeface(Typeface.DEFAULT);
         textPaint.setTextSize(u * 3.4f);
         canvas.drawText(dateText, w * 0.5f, h * 0.155f, textPaint);
+        if (weatherText != null && !weatherText.isEmpty()) {
+            textPaint.setColor(Color.parseColor("#FF8FA3"));
+            textPaint.setTextSize(u * 3.6f);
+            canvas.drawText(weatherText, w * 0.5f, h * 0.195f, textPaint);
+        }
 
         // Pílula OBD2 (canto superior direito, tocável). A largura nasce do
         // texto medido e a borda direita respeita uma margem segura, para

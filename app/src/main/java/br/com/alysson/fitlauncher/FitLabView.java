@@ -94,6 +94,7 @@ public class FitLabView extends View {
     private long prevMs = 0L;
     private int prevMax = 0;
     private float prevKml = Float.NaN;
+    private String historySummary = "";
 
     // Códigos de falha: 0 não lido, 1 lendo, 2 lido, 3 erro
     private int dtcState = 0;
@@ -220,6 +221,7 @@ public class FitLabView extends View {
         prevMs = obd.previousTripMs();
         prevMax = obd.previousTripMaxSpeedKmh();
         prevKml = obd.previousTripKmPerLiter();
+        historySummary = obd.tripHistorySummary();
         if (open) invalidate();
     }
 
@@ -606,7 +608,7 @@ public class FitLabView extends View {
 
     private void drawTrip(Canvas canvas, float x, float y, float w, float h,
                           float s) {
-        float prevH = hasPrevious ? 64f * s : 0f;
+        float prevH = hasPrevious ? 96f * s : 0f;
         float mainH = h - prevH - (hasPrevious ? 10f * s : 0f);
 
         // Média grande à esquerda
@@ -686,8 +688,12 @@ public class FitLabView extends View {
                     + fmt(prevLiters, 2) + " L est.  •  "
                     + (Float.isNaN(prevKml) ? "--" : fmt(prevKml, 1)) + " km/L est.  •  "
                     + formatDuration(prevMs) + "  •  máx. " + prevMax + " km/h";
-            text(canvas, summary, x + 18f * s, py + prevH / 2f, 17f * s,
+            text(canvas, summary, x + 18f * s, py + prevH * 0.32f, 17f * s,
                     MUTED, true, Paint.Align.LEFT, w - 36f * s);
+            if (historySummary != null && !historySummary.isEmpty()) {
+                text(canvas, historySummary, x + 18f * s, py + prevH * 0.72f,
+                        16f * s, CYAN, true, Paint.Align.LEFT, w - 36f * s);
+            }
         }
     }
 
