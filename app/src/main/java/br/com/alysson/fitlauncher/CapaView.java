@@ -206,7 +206,7 @@ public class CapaView extends View {
             // Nas faixas dos medidores (cantos), a gosma para acima deles:
             // nada de gota sobre MOTOR/BATERIA/ADMISSÃO/CARGA nem nos rótulos.
             if (t.x < 0.205f || t.x > 0.795f) {
-                len = Math.min(len, h * 0.135f);
+                len = Math.min(len, h * 0.085f);
             }
             float halfW = Math.max(dp(3), t.width * w);
             float tipX = cx + t.sway * w;
@@ -227,9 +227,12 @@ public class CapaView extends View {
                     new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
             canvas.drawPath(path, paint);
             paint.setShader(null);
-            // Gota na ponta
-            paint.setColor(Color.parseColor("#5E0313"));
-            canvas.drawCircle(tipX, len + halfW * 0.35f, halfW * 0.52f, paint);
+            // Gota na ponta (fora das faixas dos medidores)
+            if (t.x >= 0.205f && t.x <= 0.795f) {
+                paint.setColor(Color.parseColor("#5E0313"));
+                canvas.drawCircle(tipX, len + halfW * 0.35f,
+                        halfW * 0.52f, paint);
+            }
             // Filete de brilho
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(Math.max(1f, dp(1)));
@@ -357,7 +360,7 @@ public class CapaView extends View {
             textPaint.setTextSize(u * 7.5f);
             canvas.drawText(temp, u * 4f, h * 0.105f, textPaint);
             if (!detail.isEmpty()) {
-                textPaint.setColor(Color.parseColor("#FF8FA3"));
+                textPaint.setColor(MUTED);
                 textPaint.setTypeface(Typeface.DEFAULT);
                 textPaint.setTextSize(u * 3.4f);
                 canvas.drawText(fitText(detail, w * 0.30f),
