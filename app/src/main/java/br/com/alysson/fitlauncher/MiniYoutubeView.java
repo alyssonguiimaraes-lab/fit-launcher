@@ -34,6 +34,7 @@ class MiniYoutubeView extends FrameLayout {
 
     private final WebView webView;
     private final LinearLayout bar;
+    private final LinearLayout miniBar;
     private final TextView openButton;
     private boolean expanded = false;
     private boolean playing = false;
@@ -92,6 +93,22 @@ class MiniYoutubeView extends FrameLayout {
         }));
         addView(bar, new LayoutParams(
                 LayoutParams.MATCH_PARENT, dp(40)));
+
+        // Botões da janela minimizada: expandir e fechar, sempre
+        // visíveis sobre o vídeo no cantinho.
+        miniBar = new LinearLayout(context);
+        miniBar.setOrientation(LinearLayout.HORIZONTAL);
+        miniBar.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        miniBar.setVisibility(GONE);
+        miniBar.addView(barButton("⛶", new OnClickListener() {
+            @Override public void onClick(View v) { expand(); }
+        }));
+        miniBar.addView(barButton("✕", new OnClickListener() {
+            @Override public void onClick(View v) { close(); }
+        }));
+        LayoutParams miniLp = new LayoutParams(dp(112), dp(40));
+        miniLp.gravity = Gravity.TOP | Gravity.END;
+        addView(miniBar, miniLp);
     }
 
     void setSizes(int smallW, int smallH, int bigW, int bigH) {
@@ -192,6 +209,7 @@ class MiniYoutubeView extends FrameLayout {
         webView.loadUrl("about:blank");
         webView.setVisibility(GONE);
         bar.setVisibility(GONE);
+        miniBar.setVisibility(GONE);
         openButton.setVisibility(VISIBLE);
         applySize();
     }
@@ -234,6 +252,8 @@ class MiniYoutubeView extends FrameLayout {
                     : (float) smallH / Math.max(1, bigH - dp(40)));
         }
         bar.setVisibility(expanded ? VISIBLE : GONE);
+        miniBar.setVisibility(!expanded
+                && webView.getVisibility() == VISIBLE ? VISIBLE : GONE);
     }
 
     private int dp(float value) {
