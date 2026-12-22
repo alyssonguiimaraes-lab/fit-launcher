@@ -1,4 +1,4 @@
-# Fit Launcher v6.3.1
+# Fit Launcher v6.4.8
 
 Launcher (tela inicial) para central multimídia Android, feito para o
 Honda Fit 2006 do Alysson. Java puro, sem bibliotecas externas, APK leve.
@@ -7,10 +7,10 @@ código, imagens ou textos de nenhum produto comercial. A tela "capa"
 (gosma vermelha) é desenho próprio em código/Canvas, com render
 próprio do Honda Fit preto realista no centro.
 
-- **Pacote:** `br.com.alysson.fitlauncher` · versão 6.3.1 (versionCode 20)
+- **Pacote:** `br.com.alysson.fitlauncher` · versão 6.4.8 (versionCode 29)
 - **Compatibilidade:** Android 6 ou superior (minSdk 23), targetSdk 33,
   tela horizontal (landscape), layout responsivo — sem resolução fixa.
-- **Arquivo pronto:** `FitLauncher-v6.3.1.apk` (assinado com a mesma chave de
+- **Arquivo pronto:** `FitLauncher-v6.4.8.apk` (assinado com a mesma chave de
   debug local das versões anteriores — instala por cima sem desinstalar)
 - **Permissões:**
   - localização (precisa e aproximada): velocímetro por GPS e, até o
@@ -53,7 +53,7 @@ próprio do Honda Fit preto realista no centro.
   travar, a v5.9 continua guardada aqui para voltar (desinstalando
   a v6.0 antes, pois o Android não instala versão antiga por cima).
 
-## O que mudou até a v6.3.1
+## O que mudou até a v6.4.8
 
 - **v6.1 — memória do player:** apertar ▶ sem nada tocando abre o
   último app de música usado (ou Spotify/YouTube Music), dá play e
@@ -66,6 +66,15 @@ próprio do Honda Fit preto realista no centro.
   última leitura) e histórico de viagens no FIT LAB com resumo de
   hoje, 7 e 30 dias (km, litros estimados e custo).
 - **v6.3.1 — clima no canto superior esquerdo,** antes do relógio.
+- **v6.4.x — mini janela do YouTube:** botão no canto inferior
+  direito da capa, depois dos controles de mídia. Expande para
+  pesquisar (site móvel, sem conta), o vídeo escolhido roda no
+  player incorporado e a janela encolhe para o cantinho sem
+  cobrir os controles e sem pausar o áudio (encolher por escala,
+  não por redimensionar o player). Play/pause da capa controla o
+  vídeo enquanto ele toca; botões de expandir/fechar sempre
+  visíveis. Limites: saiu da capa, o vídeo para; sem conta,
+  playlists nem histórico; alguns vídeos bloqueiam incorporação.
 
 ## O que mudou na v6.0
 
@@ -536,7 +545,7 @@ A v5.9 é assinada com a **mesma chave** das versões anteriores: basta
 instalar por cima da v5.8 (ou de qualquer versão anterior), sem
 desinstalar e sem perder a definição de launcher padrão.
 
-1. Baixe o `FitLauncher-v6.3.1.apk` direto na central pelo navegador (Wi-Fi
+1. Baixe o `FitLauncher-v6.4.8.apk` direto na central pelo navegador (Wi-Fi
    roteado do celular) ou copie para um pendrive e conecte na central.
 2. Abra o arquivo baixado (ou pelo **gerenciador de arquivos**, no caso
    do pendrive) e toque nele.
@@ -567,7 +576,7 @@ antes (o Android não instala versão mais antiga por cima).
 ## Como compilar de novo
 
 Sem Gradle: o `build.sh` usa `aapt2 + javac + d8 + zipalign + apksigner`
-e gera o `FitLauncher-v6.3.1.apk` (versionCode 15 / versão 5.9).
+e gera o `FitLauncher-v6.4.8.apk` (versionCode 15 / versão 5.9).
 
 Requisitos: JDK 17 e Android SDK com `platforms;android-33` e
 `build-tools;33.0.2`. Nesta máquina eles já estão em `tools/` (JDK 17 e
