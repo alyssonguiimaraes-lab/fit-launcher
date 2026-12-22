@@ -138,6 +138,18 @@ class MiniYoutubeView extends FrameLayout {
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 return handleUrl(url);
             }
+
+            @Override
+            public void doUpdateVisitedHistory(WebView v, String url,
+                                               boolean isReload) {
+                // A busca do YouTube navega sem recarregar a página;
+                // sem isto, o launcher não sabe que há vídeo tocando
+                // e o play da capa abre o Spotify por cima.
+                if (url != null && (url.contains("/embed/")
+                        || url.contains("watch?v="))) {
+                    playing = true;
+                }
+            }
         });
         return view;
     }
@@ -189,7 +201,7 @@ class MiniYoutubeView extends FrameLayout {
     }
 
     boolean isPlayingVideo() {
-        return playing;
+        return playing && webView.getVisibility() == VISIBLE;
     }
 
     /** Play/pause do vídeo pelo botão de mídia da capa. */
