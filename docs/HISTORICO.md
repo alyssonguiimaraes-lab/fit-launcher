@@ -497,3 +497,11 @@ qualquer coisa de Play Store.
 - v6.5.2: carro mais baixo na capa, relógio livre no topo.
 - v6.5.3: atalhos configurados sobrevivem ao desligar a central
   (salvamento síncrono; o assíncrono se perdia no corte de energia).
+
+## v6.5.4 a v6.5.6 (22/12/2026)
+- v6.5.4: iniciação sempre antes da capa, inclusive ao voltar de
+  outro app (launcher principal).
+- v6.5.5: assinatura "Alysson Guimarães" sob a barra de
+  carregamento; iniciação mais demorada (~3,2 s, toque pula).
+- v6.5.6: lista de apps fora da thread principal — fim do
+  "não está a responder" ao voltar para a capa.
