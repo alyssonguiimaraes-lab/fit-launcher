@@ -165,6 +165,7 @@ public class MainActivity extends Activity implements LocationListener,
 
     private ObdManager obd;
     private AudioManager audioManager;
+    private AncsManager ancs;
     // v6.0: sessão de mídia acompanhada ao vivo (callbacks), para a
     // barra trocar de faixa/pausar sem esperar o tick de 500 ms.
     private MediaController watchedController;
@@ -220,6 +221,30 @@ public class MainActivity extends Activity implements LocationListener,
         handler.post(tick);
         startLocation();
         registerDiscoveryReceiver();
+        // v6.2: notificações do iPhone via ANCS na capa.
+        ancs = new AncsManager(this, new AncsManager.Listener() {
+            @Override
+            public void onIphoneNotification(String app, String title,
+                                             String message) {
+                StringBuilder text = new StringBuilder(app);
+                if (title != null && !title.trim().isEmpty()) {
+                    text.append(": ").append(title.trim());
+                }
+                if (message != null && !message.trim().isEmpty()) {
+                    text.append(" — ").append(message.trim());
+                }
+                capaView.iphoneNotice = text.toString();
+                capaView.iphoneNoticeUntil =
+                        System.currentTimeMillis() + 8000L;
+                capaView.invalidate();
+            }
+
+            @Override
+            public void onAncsState(String state) {
+                // Estado fica para diagnóstico futuro; sem poluir a capa.
+            }
+        });
+        ancs.start();
     }
 
     @Override

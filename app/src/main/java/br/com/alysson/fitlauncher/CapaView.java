@@ -101,6 +101,9 @@ public class CapaView extends View {
     public Bitmap musicArt = null;       // capa do álbum, se houver
     public float musicProgress = -1f;    // 0..1, -1 = sem posição
     public boolean musicHasTrack = false;
+    // v6.2: aviso de notificação do iPhone (ANCS), some sozinho
+    public String iphoneNotice = "";
+    public long iphoneNoticeUntil = 0L;
 
     // Atalhos editáveis (preenchidos pela MainActivity): nome e ícone
     // do app de cada botão 0..4. Ícone null = app não instalado,
@@ -175,6 +178,7 @@ public class CapaView extends View {
         drawConsumptionPanel(canvas, w, h, u);
         drawShortcuts(canvas, w, h, u);
         drawMusicBar(canvas, w, h, u);
+        drawIphoneNotice(canvas, w, h, u);
 
     }
 
@@ -702,6 +706,30 @@ public class CapaView extends View {
                         cell * 0.25f, cell * 0.25f, paint);
             }
         }
+    }
+
+    /** Aviso do iPhone (ANCS) no topo, por alguns segundos. */
+    private void drawIphoneNotice(Canvas canvas, float w, float h, float u) {
+        if (iphoneNotice == null || iphoneNotice.isEmpty()) return;
+        if (System.currentTimeMillis() > iphoneNoticeUntil) return;
+        float boxW = w * 0.62f;
+        float boxH = u * 11f;
+        float left = (w - boxW) / 2f;
+        float top = h * 0.16f;
+        RectF box = new RectF(left, top, left + boxW, top + boxH);
+        paint.setColor(Color.argb(235, 10, 10, 10));
+        canvas.drawRoundRect(box, u * 3f, u * 3f, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(u * 0.5f);
+        paint.setColor(Color.parseColor("#C8102E"));
+        canvas.drawRoundRect(box, u * 3f, u * 3f, paint);
+        paint.setStyle(Paint.Style.FILL);
+        textPaint.setColor(Color.WHITE);
+        textPaint.setTextSize(u * 4.6f);
+        textPaint.setFakeBoldText(true);
+        canvas.drawText(fitText(iphoneNotice, boxW - u * 6f),
+                w / 2f, top + boxH * 0.62f, textPaint);
+        textPaint.setFakeBoldText(false);
     }
 
     private void drawMusicBar(Canvas canvas, float w, float h, float u) {
