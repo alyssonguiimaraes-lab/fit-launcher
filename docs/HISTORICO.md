@@ -1,6 +1,10 @@
 # Histórico de versões — Fit Launcher
 
-## O que mudou até a v6.4.8
+## O que mudou até a v6.5
+
+- **v6.5 — clima pelo GPS:** a capa mostra cidade e temperatura de
+  onde o carro está (atualiza a cada 30 min ou ao andar 5 km), com
+  São Gonçalo como ponto de partida sem sinal.
 
 - **v6.1 — memória do player:** apertar ▶ sem nada tocando abre o
   último app de música usado (ou Spotify/YouTube Music), dá play e

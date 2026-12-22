@@ -5,7 +5,7 @@ Launcher (tela inicial) para central multimídia Android, feito para o
 APK leve (~320 KB). Projeto original: capa "gosma vermelha" desenhada
 em código/Canvas, com render próprio do Fit preto no centro.
 
-**Versão atual: v6.4.8** (versionCode 29) · pacote
+**Versão atual: v6.5** (versionCode 30) · pacote
 `br.com.alysson.fitlauncher` · Android 6+ (minSdk 23), tela
 horizontal, layout responsivo.
 
@@ -14,7 +14,7 @@ horizontal, layout responsivo.
 
 ## O que ele faz
 
-- **Capa** — relógio e data em pt-BR, clima de São Gonçalo
+- **Capa** — relógio e data em pt-BR, clima da cidade onde o carro está, pelo GPS
   (Open-Meteo), medidores do carro nos cantos (motor, bateria,
   admissão, carga), velocidade (OBD2 ou GPS), consumo estimado e
   atalhos editáveis por toque longo.
@@ -42,7 +42,7 @@ Sem dado real, a tela mostra `--`: nenhum número é inventado.
 
 ## Instalação
 
-1. Baixe o `FitLauncher-v6.4.8.apk` (raiz deste repositório) na
+1. Baixe o `FitLauncher-v6.5.apk` (raiz deste repositório) na
    central pelo navegador ou copie para um pendrive.
 2. Abra o arquivo e confirme. Se bloquear, autorize em
    **Configurações → Segurança → Instalar apps desconhecidos**.
@@ -94,7 +94,7 @@ sua: sem ela, versões novas não instalam por cima das antigas.
 
 - `app/` — código-fonte (Java puro)
 - `build.sh` — compila e assina o APK
-- `FitLauncher-v6.4.8.apk` — versão atual, pronta para instalar
+- `FitLauncher-v6.5.apk` — versão atual, pronta para instalar
 - `releases/` — APKs das versões anteriores
 - `docs/` — histórico de versões, estudos e prévias das telas
 - `assets/` — ícone do app
