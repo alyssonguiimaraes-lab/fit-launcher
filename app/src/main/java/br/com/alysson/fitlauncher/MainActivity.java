@@ -257,9 +257,27 @@ public class MainActivity extends Activity implements LocationListener,
         weather.refreshIfStale();
     }
 
+    private boolean wasAwayFromCover = false;
+
     @Override
     protected void onResume() {
         super.onResume();
+        // Iniciação sempre antes da capa ao voltar de outro app
+        // (pedido do Alysson: launcher principal com iniciação).
+        if (wasAwayFromCover && splashView == null
+                && rootLayout != null) {
+            wasAwayFromCover = false;
+            splashView = new SplashView(this);
+            splashView.setListener(new SplashView.Listener() {
+                @Override public void onSplashFinished() {
+                    dismissSplash();
+                }
+            });
+            rootLayout.addView(splashView, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT));
+            splashView.start();
+        }
         resumed = true;
         hideSystemUi();
         loadApps();
@@ -273,6 +291,7 @@ public class MainActivity extends Activity implements LocationListener,
     @Override
     protected void onPause() {
         resumed = false;
+        wasAwayFromCover = true;
         super.onPause();
     }
 
@@ -467,18 +486,16 @@ public class MainActivity extends Activity implements LocationListener,
         // Tela de iniciação separada e opaca (preto sólido, ícone +
         // nome), só no cold start. A capa, GPS e OBD2 inicializam por
         // baixo dela, sem atraso — mas nada da capa aparece atrás.
-        if (!splashShownInProcess) {
-            splashShownInProcess = true;
-            splashView = new SplashView(this);
-            splashView.setListener(new SplashView.Listener() {
-                @Override public void onSplashFinished() {
-                    dismissSplash();
-                }
-            });
-            root.addView(splashView, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT));
-        }
+        splashShownInProcess = true;
+        splashView = new SplashView(this);
+        splashView.setListener(new SplashView.Listener() {
+            @Override public void onSplashFinished() {
+                dismissSplash();
+            }
+        });
+        root.addView(splashView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
         return root;
     }
 
