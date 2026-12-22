@@ -1130,28 +1130,44 @@ public class MainActivity extends Activity implements LocationListener,
 
     // ---------- Apps instalados (grade) ----------
 
+    private boolean loadingApps = false;
+
     private void loadApps() {
-        Intent intent = new Intent(Intent.ACTION_MAIN, null);
-        intent.addCategory(Intent.CATEGORY_LAUNCHER);
-        List<ResolveInfo> apps = getPackageManager().queryIntentActivities(intent, 0);
-        List<ResolveInfo> filtered = new ArrayList<>();
-        for (ResolveInfo info : apps) {
-            if (!info.activityInfo.packageName.equals(getPackageName())) {
-                filtered.add(info);
+        // Fora da thread principal: listar apps e carregar rótulos
+        // travava a capa e disparava "não está a responder".
+        if (loadingApps) return;
+        loadingApps = true;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                Intent intent = new Intent(Intent.ACTION_MAIN, null);
+                intent.addCategory(Intent.CATEGORY_LAUNCHER);
+                List<ResolveInfo> apps = getPackageManager()
+                        .queryIntentActivities(intent, 0);
+                final List<ResolveInfo> filtered = new ArrayList<>();
+                for (ResolveInfo info : apps) {
+                    if (!info.activityInfo.packageName
+                            .equals(getPackageName())) {
+                        filtered.add(info);
+                    }
+                }
+                Collections.sort(filtered, new Comparator<ResolveInfo>() {
+                    @Override public int compare(ResolveInfo a, ResolveInfo b) {
+                        String la = a.loadLabel(getPackageManager()).toString();
+                        String lb = b.loadLabel(getPackageManager()).toString();
+                        return la.compareToIgnoreCase(lb);
+                    }
+                });
+                handler.post(new Runnable() {
+                    @Override public void run() {
+                        loadingApps = false;
+                        installedApps.clear();
+                        installedApps.addAll(filtered);
+                        if (adapter != null) adapter.setApps(filtered);
+                        refreshShortcutState();
+                    }
+                });
             }
-        }
-        Collections.sort(filtered, new Comparator<ResolveInfo>() {
-            @Override public int compare(ResolveInfo a, ResolveInfo b) {
-                String la = a.loadLabel(getPackageManager()).toString();
-                String lb = b.loadLabel(getPackageManager()).toString();
-                return la.compareToIgnoreCase(lb);
-            }
-        });
-        installedApps.clear();
-        installedApps.addAll(filtered);
-        if (adapter != null) adapter.setApps(filtered);
-        // Ícones/nomes dos atalhos acompanham o que está instalado.
-        refreshShortcutState();
+        }).start();
     }
 
     private void openApp(ResolveInfo info) {
