@@ -20,7 +20,7 @@ import java.util.Locale;
 
 /**
  * FIT LAB (v5.8): painel OBD2 em tela cheia dentro do launcher,
- * desenho próprio em Canvas, tema escuro azul/ciano.
+ * desenho próprio em Canvas, tema vermelho esportivo (v6.6.0, a pedido do Alysson).
  * Três telas: Cockpit (ao vivo), Viagem (consumo/custo estimados)
  * e Saúde (parâmetros + códigos de falha explicados em pt-BR).
  *
@@ -45,17 +45,17 @@ public class FitLabView extends View {
     public static final int TAB_TRIP = 1;
     public static final int TAB_HEALTH = 2;
 
-    private static final int BG_TOP = Color.parseColor("#06182B");
-    private static final int BG_BOTTOM = Color.parseColor("#020A14");
-    private static final int PANEL = Color.parseColor("#0A2138");
-    private static final int PANEL_2 = Color.parseColor("#0D2A47");
-    private static final int BORDER = Color.parseColor("#17557E");
-    private static final int CYAN = Color.parseColor("#22D3EE");
-    private static final int BLUE = Color.parseColor("#2E7CF6");
-    private static final int TEXT = Color.parseColor("#E8F5FF");
-    private static final int MUTED = Color.parseColor("#84AEC9");
+    private static final int BG_TOP = Color.parseColor("#22060B");
+    private static final int BG_BOTTOM = Color.parseColor("#050203");
+    private static final int PANEL = Color.parseColor("#15090D");
+    private static final int PANEL_2 = Color.parseColor("#2B0D13");
+    private static final int BORDER = Color.parseColor("#7A1620");
+    private static final int ACCENT = Color.parseColor("#FF2A2A");
+    private static final int ACCENT_DARK = Color.parseColor("#B3001B");
+    private static final int TEXT = Color.parseColor("#FFFFFF");
+    private static final int MUTED = Color.parseColor("#C4A6AB");
     private static final int ORANGE = Color.parseColor("#F59E0B");
-    private static final int RED = Color.parseColor("#F0524F");
+    private static final int RED = Color.parseColor("#FF4040");
     private static final int GREEN = Color.parseColor("#2ECC71");
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -351,7 +351,7 @@ public class FitLabView extends View {
     }
 
     private void drawGridDots(Canvas canvas, int w, int h, float s) {
-        paint.setColor(Color.argb(26, 56, 160, 220));
+        paint.setColor(Color.argb(26, 255, 42, 42));
         float step = 46f * s;
         for (float x = step; x < w; x += step) {
             for (float y = step; y < h; y += step) {
@@ -361,7 +361,7 @@ public class FitLabView extends View {
     }
 
     private void drawRail(Canvas canvas, float railW, int h, float s) {
-        paint.setColor(Color.argb(200, 5, 22, 38));
+        paint.setColor(Color.argb(220, 10, 4, 6));
         canvas.drawRect(0, 0, railW, h, paint);
         paint.setColor(BORDER);
         canvas.drawRect(railW - 1.5f * s, 0, railW, h, paint);
@@ -374,10 +374,10 @@ public class FitLabView extends View {
             RectF r = new RectF(8f * s, y, railW - 8f * s, y + btnH);
             boolean active = tab == i;
             roundRect(canvas, r.left, r.top, r.right, r.bottom, 14f * s,
-                    active ? PANEL_2 : Color.TRANSPARENT,
-                    active ? CYAN : Color.argb(90, 23, 85, 126));
+                    active ? Color.parseColor("#B3001B") : Color.TRANSPARENT,
+                    active ? ACCENT : Color.argb(100, 122, 22, 32));
             drawTabGlyph(canvas, i, r.centerX(), r.top + btnH * 0.34f, s,
-                    active ? CYAN : MUTED);
+                    active ? Color.WHITE : MUTED);
             text(canvas, labels[i], r.centerX(), r.top + btnH * 0.78f,
                     15f * s, active ? TEXT : MUTED, true, Paint.Align.CENTER,
                     r.width() - 8f * s);
@@ -424,8 +424,22 @@ public class FitLabView extends View {
     }
 
     private void drawTopBar(Canvas canvas, float railW, int w, float topH, float s) {
+        // Faixa vermelha esportiva do cabeçalho, com corte angular.
+        Path band = new Path();
+        band.moveTo(railW, 0);
+        band.lineTo(w * 0.64f, 0);
+        band.lineTo(w * 0.595f, topH);
+        band.lineTo(railW, topH);
+        band.close();
+        paint.setShader(new LinearGradient(railW, 0, w * 0.64f, 0,
+                Color.parseColor("#A30D1E"), Color.parseColor("#2A050A"),
+                Shader.TileMode.CLAMP));
+        canvas.drawPath(band, paint);
+        paint.setShader(null);
+        paint.setColor(ACCENT);
+        canvas.drawRect(railW, topH - 2f * s, w * 0.595f, topH, paint);
         float x = railW + 18f * s;
-        text(canvas, "FIT", x, topH * 0.52f, 30f * s, CYAN, true,
+        text(canvas, "FIT", x, topH * 0.52f, 30f * s, TEXT, true,
                 Paint.Align.LEFT, 200f * s);
         float fitW = measure("FIT", 30f * s, true);
         text(canvas, " LAB", x + fitW, topH * 0.52f, 30f * s, TEXT, true,
@@ -489,7 +503,7 @@ public class FitLabView extends View {
         float r = Math.min(gaugeW * 0.46f, h * 0.46f);
 
         // Fundo do mostrador
-        paint.setColor(Color.argb(160, 6, 26, 44));
+        paint.setColor(Color.argb(180, 18, 5, 8));
         canvas.drawCircle(cx, cy, r * 1.04f, paint);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(2f * s);
@@ -503,12 +517,12 @@ public class FitLabView extends View {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeWidth(r * 0.075f);
-        paint.setColor(Color.parseColor("#123A5C"));
+        paint.setColor(Color.parseColor("#3A0D13"));
         canvas.drawArc(arc, start, sweep, false, paint);
         float frac = rpm >= 0 ? Math.min(1f, rpm / 7000f) : 0f;
         if (frac > 0.005f) {
             paint.setShader(new LinearGradient(cx - r, cy + r, cx + r, cy - r,
-                    BLUE, CYAN, Shader.TileMode.CLAMP));
+                    ACCENT_DARK, ACCENT, Shader.TileMode.CLAMP));
             canvas.drawArc(arc, start, sweep * frac, false, paint);
             paint.setShader(null);
             if (rpm >= 5500) {
@@ -532,11 +546,29 @@ public class FitLabView extends View {
         text(canvas, "x1000 rpm", cx, cy - r * 0.52f, 15f * s, MUTED, false,
                 Paint.Align.CENTER, r);
 
+        // Agulha vermelha do conta-giros
+        double needleAng = Math.toRadians(start + sweep * frac);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeWidth(5f * s);
+        paint.setColor(ACCENT);
+        canvas.drawLine(cx, cy,
+                cx + (float) Math.cos(needleAng) * r * 0.74f,
+                cy + (float) Math.sin(needleAng) * r * 0.74f, paint);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(Color.parseColor("#1A0508"));
+        canvas.drawCircle(cx, cy, 12f * s, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(3f * s);
+        paint.setColor(ACCENT);
+        canvas.drawCircle(cx, cy, 12f * s, paint);
+        paint.setStyle(Paint.Style.FILL);
+
         // Velocidade grande no centro
         String speedText = speedKmh >= 0 ? String.valueOf(speedKmh) : "--";
         text(canvas, speedText, cx, cy + r * 0.10f, r * 0.52f, TEXT, true,
                 Paint.Align.CENTER, r * 1.5f);
-        text(canvas, "km/h", cx, cy + r * 0.34f, 20f * s, CYAN, true,
+        text(canvas, "km/h", cx, cy + r * 0.34f, 20f * s, ACCENT, true,
                 Paint.Align.CENTER, r);
         String rpmText = rpm >= 0
                 ? String.format(Locale.US, "%,d", rpm).replace(',', '.') + " rpm"
@@ -589,6 +621,9 @@ public class FitLabView extends View {
     private void drawCard(Canvas canvas, float x, float y, float w, float h,
                           float s, String label, String value, float frac) {
         roundRect(canvas, x, y, x + w, y + h, 14f * s, PANEL, BORDER);
+        paint.setColor(ACCENT);
+        canvas.drawRect(x + 14f * s, y + 2f * s, x + w - 14f * s,
+                y + 5f * s, paint);
         text(canvas, label, x + 16f * s, y + h * 0.24f, 14.5f * s, MUTED,
                 true, Paint.Align.LEFT, w - 28f * s);
         text(canvas, value, x + 16f * s, y + h * 0.62f, 34f * s, TEXT,
@@ -597,10 +632,10 @@ public class FitLabView extends View {
         float barW = w - 32f * s;
         float barY = y + h * 0.80f;
         roundRect(canvas, barX, barY, barX + barW, barY + 6f * s, 3f * s,
-                Color.parseColor("#123A5C"), Color.TRANSPARENT);
+                Color.parseColor("#3A0D13"), Color.TRANSPARENT);
         if (frac >= 0) {
             roundRect(canvas, barX, barY, barX + Math.max(8f * s, barW * frac),
-                    barY + 6f * s, 3f * s, CYAN, Color.TRANSPARENT);
+                    barY + 6f * s, 3f * s, ACCENT, Color.TRANSPARENT);
         }
     }
 
@@ -621,7 +656,7 @@ public class FitLabView extends View {
         text(canvas, avg, x + leftW / 2f, y + mainH * 0.50f, 96f * s, TEXT,
                 true, Paint.Align.CENTER, leftW - 20f * s);
         text(canvas, "km/L", x + leftW / 2f, y + mainH * 0.66f, 22f * s,
-                CYAN, true, Paint.Align.CENTER, leftW - 20f * s);
+                ACCENT, true, Paint.Align.CENTER, leftW - 20f * s);
         text(canvas, "desde a conexão ou do \"Nova viagem\"",
                 x + leftW / 2f, y + mainH * 0.80f, 14f * s, MUTED, false,
                 Paint.Align.CENTER, leftW - 24f * s);
@@ -661,7 +696,7 @@ public class FitLabView extends View {
         float halfW = (gridW - gap) / 2f;
         RectF newTrip = new RectF(gridX, btnY, gridX + halfW, btnY + btnH);
         roundRect(canvas, newTrip.left, newTrip.top, newTrip.right,
-                newTrip.bottom, 14f * s, BLUE, CYAN);
+                newTrip.bottom, 14f * s, ACCENT_DARK, ACCENT);
         text(canvas, "NOVA VIAGEM", newTrip.centerX(), newTrip.centerY(),
                 19f * s, Color.WHITE, true, Paint.Align.CENTER, halfW - 16f * s);
         addHit("newtrip", newTrip);
@@ -683,7 +718,7 @@ public class FitLabView extends View {
         if (hasPrevious) {
             float py = y + mainH + 10f * s;
             roundRect(canvas, x, py, x + w, py + prevH, 14f * s,
-                    Color.argb(150, 8, 28, 46), BORDER);
+                    Color.argb(170, 22, 7, 10), BORDER);
             String summary = "VIAGEM ANTERIOR:  " + fmt(prevKm, 1) + " km  •  "
                     + fmt(prevLiters, 2) + " L est.  •  "
                     + (Float.isNaN(prevKml) ? "--" : fmt(prevKml, 1)) + " km/L est.  •  "
@@ -692,7 +727,7 @@ public class FitLabView extends View {
                     MUTED, true, Paint.Align.LEFT, w - 36f * s);
             if (historySummary != null && !historySummary.isEmpty()) {
                 text(canvas, historySummary, x + 18f * s, py + prevH * 0.72f,
-                        16f * s, CYAN, true, Paint.Align.LEFT, w - 36f * s);
+                        16f * s, ACCENT, true, Paint.Align.LEFT, w - 36f * s);
             }
         }
     }
@@ -764,7 +799,7 @@ public class FitLabView extends View {
                     Paint.Align.LEFT, rightW - 36f * s);
         } else if (dtcState == 1) {
             text(canvas, "Lendo códigos da ECU...", rightX + 18f * s,
-                    rowY + 20f * s, 18f * s, CYAN, true, Paint.Align.LEFT,
+                    rowY + 20f * s, 18f * s, ACCENT, true, Paint.Align.LEFT,
                     rightW - 36f * s);
         } else if (dtcState == 3) {
             drawWrapped(canvas, dtcError, rightX + 18f * s, rowY + 18f * s,
@@ -822,7 +857,7 @@ public class FitLabView extends View {
         float halfW = (rightW - gap) / 2f;
         RectF read = new RectF(rightX, btnY, rightX + halfW, btnY + btnH);
         roundRect(canvas, read.left, read.top, read.right, read.bottom,
-                14f * s, BLUE, CYAN);
+                14f * s, ACCENT_DARK, ACCENT);
         text(canvas, dtcState == 1 ? "LENDO..." : "LER CÓDIGOS",
                 read.centerX(), read.centerY(), 18f * s, Color.WHITE, true,
                 Paint.Align.CENTER, halfW - 16f * s);
@@ -865,13 +900,13 @@ public class FitLabView extends View {
 
         // Carroceria
         roundRect(canvas, left, top, right, bottom, carW * 0.24f,
-                Color.parseColor("#12283F"), CYAN);
+                Color.parseColor("#1E0B11"), ACCENT);
         // Capô / cofre do motor (destaque quando há código)
         float hoodBottom = top + carH * 0.26f;
         roundRect(canvas, left + carW * 0.08f, top + carH * 0.035f,
                 right - carW * 0.08f, hoodBottom, carW * 0.16f,
                 engineAlert ? Color.argb(120, 245, 158, 11)
-                        : Color.parseColor("#0D2036"),
+                        : Color.parseColor("#15070B"),
                 engineAlert ? ORANGE : BORDER);
         text(canvas, "MOTOR", cx, top + carH * 0.15f, 14f * s,
                 engineAlert ? ORANGE : MUTED, true, Paint.Align.CENTER,
@@ -883,13 +918,13 @@ public class FitLabView extends View {
         // Para-brisa, teto e vidro traseiro
         roundRect(canvas, left + carW * 0.10f, hoodBottom + carH * 0.02f,
                 right - carW * 0.10f, top + carH * 0.40f, carW * 0.10f,
-                Color.parseColor("#1B3A56"), BORDER);
+                Color.parseColor("#2E1118"), BORDER);
         roundRect(canvas, left + carW * 0.07f, top + carH * 0.42f,
                 right - carW * 0.07f, top + carH * 0.74f, carW * 0.12f,
-                Color.parseColor("#16304B"), BORDER);
+                Color.parseColor("#220C12"), BORDER);
         roundRect(canvas, left + carW * 0.10f, top + carH * 0.76f,
                 right - carW * 0.10f, top + carH * 0.87f, carW * 0.10f,
-                Color.parseColor("#1B3A56"), BORDER);
+                Color.parseColor("#2E1118"), BORDER);
         // Faróis e lanternas
         paint.setColor(Color.parseColor("#FFE9A8"));
         canvas.drawCircle(left + carW * 0.18f, top + carH * 0.045f, 7f * s, paint);
@@ -900,10 +935,10 @@ public class FitLabView extends View {
         // Retrovisores
         roundRect(canvas, left - carW * 0.10f, top + carH * 0.34f,
                 left + carW * 0.02f, top + carH * 0.40f, 5f * s,
-                Color.parseColor("#12283F"), BORDER);
+                Color.parseColor("#1E0B11"), BORDER);
         roundRect(canvas, right - carW * 0.02f, top + carH * 0.34f,
                 right + carW * 0.10f, top + carH * 0.40f, 5f * s,
-                Color.parseColor("#12283F"), BORDER);
+                Color.parseColor("#1E0B11"), BORDER);
     }
 
     // ---------- Toque ----------

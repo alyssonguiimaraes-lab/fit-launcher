@@ -1,5 +1,15 @@
 # Histórico de versões — Fit Launcher
 
+## v6.6.0 — FIT LAB vermelho esportivo (22/12/2026)
+
+- Tema do FIT LAB trocado do azul/ciano para o vermelho esportivo
+  da referência do Alysson: fundo preto com brilho vermelho,
+  cabeçalho em faixa vermelha com corte angular, aba ativa vermelha,
+  conta-giros com anel, arco e agulha vermelhos, cartões escuros
+  com filete superior vermelho e valores brancos. Vale para
+  Cockpit, Viagem e Saúde; nenhuma função ou dado mudou. Verde
+  segue só para status conectado/ok e laranja para simulação.
+
 ## O que mudou até a v6.5
 
 - **v6.5 — clima pelo GPS:** a capa mostra cidade e temperatura de

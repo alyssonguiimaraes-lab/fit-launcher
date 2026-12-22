@@ -5,7 +5,7 @@ Launcher (tela inicial) para central multimídia Android, feito para o
 APK leve (~320 KB). Projeto original: capa "gosma vermelha" desenhada
 em código/Canvas, com render próprio do Fit preto no centro.
 
-**Versão atual: v6.5.6** (versionCode 36) · pacote
+**Versão atual: v6.6.0** (versionCode 37) · pacote
 `br.com.alysson.fitlauncher` · Android 6+ (minSdk 23), tela
 horizontal, layout responsivo.
 
@@ -42,7 +42,7 @@ Sem dado real, a tela mostra `--`: nenhum número é inventado.
 
 ## Instalação
 
-1. Baixe o `FitLauncher-v6.5.apk` (raiz deste repositório) na
+1. Baixe o `FitLauncher-v6.6.0.apk` (raiz deste repositório) na
    central pelo navegador ou copie para um pendrive.
 2. Abra o arquivo e confirme. Se bloquear, autorize em
    **Configurações → Segurança → Instalar apps desconhecidos**.
