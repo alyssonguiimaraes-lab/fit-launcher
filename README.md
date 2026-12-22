@@ -5,7 +5,7 @@ Launcher (tela inicial) para central multimídia Android, feito para o
 APK leve (~320 KB). Projeto original: capa "gosma vermelha" desenhada
 em código/Canvas, com render próprio do Fit preto no centro.
 
-**Versão atual: v6.5** (versionCode 30) · pacote
+**Versão atual: v6.5.3** (versionCode 33) · pacote
 `br.com.alysson.fitlauncher` · Android 6+ (minSdk 23), tela
 horizontal, layout responsivo.
 

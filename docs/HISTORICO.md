@@ -490,3 +490,10 @@ abertura automática ao ligar a central
 (ACC/boot — exige testar quais eventos a sua central dispara) e
 qualquer coisa de Play Store.
 
+
+## v6.5.1 a v6.5.3 (22/12/2026)
+- v6.5.1: capa mais harmoniosa — gosma dos cantos mais curta e sem gota
+  sobre os medidores; detalhe do clima em tom discreto.
+- v6.5.2: carro mais baixo na capa, relógio livre no topo.
+- v6.5.3: atalhos configurados sobrevivem ao desligar a central
+  (salvamento síncrono; o assíncrono se perdia no corte de energia).
