@@ -200,13 +200,11 @@ class MiniYoutubeView extends FrameLayout {
         // Encolher sem redimensionar o player: escala a partir do
         // canto inferior direito, o áudio segue tocando.
         if (bigW > 0) {
-            float scale = expanded ? 1f
-                    : Math.min((float) smallW / bigW,
-                            (float) smallH / Math.max(1, bigH - dp(40)));
             webView.setPivotX(bigW);
             webView.setPivotY(bigH - dp(40));
-            webView.setScaleX(scale);
-            webView.setScaleY(scale);
+            webView.setScaleX(expanded ? 1f : (float) smallW / bigW);
+            webView.setScaleY(expanded ? 1f
+                    : (float) smallH / Math.max(1, bigH - dp(40)));
         }
         bar.setVisibility(expanded ? VISIBLE : GONE);
     }
