@@ -277,13 +277,13 @@ public class CapaView extends View {
         float aspect = src.width() / (float) src.height();
         float destW = w * 0.71f;
         float destH = destW / aspect;
-        float maxH = h * 0.64f;
+        float maxH = h * 0.60f;
         if (destH > maxH) {
             destH = maxH;
             destW = destH * aspect;
         }
         float left = (w - destW) / 2f;
-        float bottom = h * 0.72f;
+        float bottom = h * 0.76f;
         RectF dest = new RectF(left, bottom - destH, left + destW, bottom);
 
         int layer = canvas.saveLayer(dest, null);
