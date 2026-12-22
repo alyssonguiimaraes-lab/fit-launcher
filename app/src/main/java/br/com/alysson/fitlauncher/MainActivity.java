@@ -423,8 +423,8 @@ public class MainActivity extends Activity implements LocationListener,
         android.util.DisplayMetrics metrics =
                 getResources().getDisplayMetrics();
         miniYoutube.setSizes(
-                (int) (metrics.widthPixels * 0.32f),
-                (int) (metrics.heightPixels * 0.21f),
+                (int) (metrics.widthPixels * 0.27f),
+                (int) (metrics.heightPixels * 0.155f),
                 (int) (metrics.widthPixels * 0.62f),
                 (int) (metrics.heightPixels * 0.72f));
 
