@@ -67,8 +67,9 @@ public class CapaView extends View {
             "Waze", "Google Maps", "Spotify", "YouTube Music", "Android Auto", "Apps"
     };
 
-    private static final int ACCENT = Color.parseColor("#C8102E");
-    private static final int ACCENT_BRIGHT = Color.parseColor("#FF2A44");
+    static int ACCENT = Color.parseColor("#C8102E");
+    static int ACCENT_BRIGHT = Color.parseColor("#FF2A44");
+    public boolean showGauges = true;
     private static final int TEXT = Color.parseColor("#F2F2F2");
     private static final int MUTED = Color.parseColor("#B8A9AC");
     private static final int DARK_RED = Color.parseColor("#2A0208");
@@ -174,7 +175,7 @@ public class CapaView extends View {
         drawSlime(canvas, w, h);
         drawQuickPanelHandle(canvas, w, h, u);
         drawTopBar(canvas, w, h, u);
-        drawGauges(canvas, w, h, u);
+        if (showGauges) drawGauges(canvas, w, h, u);
         drawSpeedPanel(canvas, w, h, u);
         drawConsumptionPanel(canvas, w, h, u);
         drawShortcuts(canvas, w, h, u);

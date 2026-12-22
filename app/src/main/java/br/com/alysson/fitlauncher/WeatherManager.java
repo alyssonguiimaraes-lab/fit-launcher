@@ -51,7 +51,10 @@ class WeatherManager {
     }
 
     /** Posição do GPS: clima passa a ser de onde o carro está. */
+    boolean useGps = true;
+
     void updateLocation(double lat, double lon) {
+        if (!useGps) return;
         latitude = lat;
         longitude = lon;
         double movedKm = distanceKm(lat, lon, fetchedLat, fetchedLon);

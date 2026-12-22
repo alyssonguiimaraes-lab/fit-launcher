@@ -168,6 +168,7 @@ public class MainActivity extends Activity implements LocationListener,
     private AncsManager ancs;
     private WeatherManager weather;
     private MiniYoutubeView miniYoutube;
+    private PersonalizeView personalize;
     // v6.0: sessão de mídia acompanhada ao vivo (callbacks), para a
     // barra trocar de faixa/pausar sem esperar o tick de 500 ms.
     private MediaController watchedController;
@@ -403,6 +404,37 @@ public class MainActivity extends Activity implements LocationListener,
 
     // ---------- Layout ----------
 
+    void openPersonalize() {
+        if (personalize != null) personalize.open();
+    }
+
+    /** Aplica tema, clima, mini YouTube e medidores salvos. */
+    private void applyPersonalization() {
+        android.content.SharedPreferences prefs = getSharedPreferences(
+                PersonalizeView.PREFS, MODE_PRIVATE);
+        int theme = prefs.getInt(PersonalizeView.KEY_THEME, 0);
+        if (theme < 0 || theme >= PersonalizeView.THEME_ACCENT.length) {
+            theme = 0;
+        }
+        CapaView.ACCENT = PersonalizeView.THEME_ACCENT[theme];
+        CapaView.ACCENT_BRIGHT = PersonalizeView.THEME_BRIGHT[theme];
+        if (capaView != null) {
+            capaView.showGauges = prefs.getBoolean(
+                    PersonalizeView.KEY_GAUGES, true);
+            capaView.invalidate();
+        }
+        if (miniYoutube != null) {
+            miniYoutube.setVisibility(prefs.getBoolean(
+                    PersonalizeView.KEY_MINI_YOUTUBE, true)
+                    ? View.VISIBLE : View.GONE);
+        }
+        if (weather != null) {
+            weather.useGps = prefs.getBoolean(
+                    PersonalizeView.KEY_WEATHER_GPS, true);
+            weather.refreshIfStale(true);
+        }
+    }
+
     private View buildLayout() {
         FrameLayout root = new FrameLayout(this);
         rootLayout = root;
@@ -463,6 +495,18 @@ public class MainActivity extends Activity implements LocationListener,
         root.addView(obdMenu, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // Personalização interna (v7.0, modelo 2.0)
+        personalize = new PersonalizeView(this);
+        personalize.setListener(new PersonalizeView.Listener() {
+            @Override public void onPersonalizeChanged() {
+                applyPersonalization();
+            }
+        });
+        root.addView(personalize, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        applyPersonalization();
 
         // Tela de iniciação separada e opaca (preto sólido, ícone +
         // nome), só no cold start. A capa, GPS e OBD2 inicializam por
