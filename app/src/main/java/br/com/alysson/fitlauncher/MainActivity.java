@@ -625,6 +625,10 @@ public class MainActivity extends Activity implements LocationListener,
         MediaController controller = activeMediaController();
         watchController(controller);
         if (controller != null) {
+            // v6.1: lembra o player para o ▶ abrir ele depois.
+            MusicController.rememberPlayer(this, controller.getPackageName());
+        }
+        if (controller != null) {
             PlaybackState state = controller.getPlaybackState();
             int stateCode = state != null ? state.getState()
                     : PlaybackState.STATE_NONE;
@@ -827,6 +831,17 @@ public class MainActivity extends Activity implements LocationListener,
                 else controller.getTransportControls().play();
                 sent = true;
             } catch (Exception ignored) {}
+        }
+        if (!sent && action == 1 && controller == null) {
+            // v6.1: sem sessão ativa, tecla de mídia não acorda
+            // ninguém — abre o player lembrado, manda play e volta
+            // sozinho para a capa.
+            sent = MusicController.startPreferredPlayer(this, handler);
+            if (sent) {
+                Toast.makeText(this,
+                        "Abrindo o app de música e voltando pra capa...",
+                        Toast.LENGTH_SHORT).show();
+            }
         }
         if (!sent && audioManager != null) {
             try {
