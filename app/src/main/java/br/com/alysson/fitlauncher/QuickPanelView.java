@@ -273,23 +273,6 @@ public class QuickPanelView extends FrameLayout {
         brightLp.leftMargin = dp(7);
         bottom.addView(brightnessSystemButton, brightLp);
 
-        TextView personalizeButton =
-                buildBottomButton("Personalizar o launcher");
-        personalizeButton.setOnClickListener(new OnClickListener() {
-            @Override public void onClick(View v) {
-                close();
-                if (activity instanceof MainActivity) {
-                    ((MainActivity) activity).openPersonalize();
-                }
-            }
-        });
-        LinearLayout.LayoutParams personalizeLp =
-                new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT);
-        personalizeLp.topMargin = dp(12);
-        panel.addView(personalizeButton, personalizeLp);
-
         // Dica discreta dos atalhos editáveis (v5.7)
         TextView shortcutHint = new TextView(activity);
         shortcutHint.setText("Dica: toque longo num atalho da capa para "
