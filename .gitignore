@@ -17,3 +17,4 @@ debug.keystore
 .DS_Store
 *.tmp
 *~
+/FitLauncher-v*.apk
