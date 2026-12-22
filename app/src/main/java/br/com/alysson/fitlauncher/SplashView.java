@@ -37,7 +37,7 @@ public class SplashView extends View {
         void onSplashFinished();
     }
 
-    private static final long DURATION_MS = 2100L;
+    private static final long DURATION_MS = 3200L;
     private static final long CONTENT_FADE_MS = 180L;
 
     private static final int ACCENT = Color.parseColor("#C8102E");
@@ -260,7 +260,7 @@ public class SplashView extends View {
             textPaint.setTextSize(Math.max(dp(11), h * 0.026f));
             textPaint.setColor(MUTED);
             textPaint.setAlpha((int) (170 * hintAlpha));
-            canvas.drawText("toque para entrar", w * 0.5f,
+            canvas.drawText("Alysson Guimarães", w * 0.5f,
                     top + barH + dp(24), textPaint);
             textPaint.setAlpha(255);
             textPaint.setLetterSpacing(0f);
