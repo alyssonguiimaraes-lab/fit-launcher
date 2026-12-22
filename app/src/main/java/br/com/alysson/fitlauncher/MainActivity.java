@@ -963,7 +963,9 @@ public class MainActivity extends Activity implements LocationListener,
                 .putString(PREF_PKG + slot, app.activityInfo.packageName)
                 .putString(PREF_ACTIVITY + slot, app.activityInfo.name)
                 .putString(PREF_LABEL + slot, label)
-                .apply();
+                // commit síncrono: central desliga cortando a energia,
+                // apply assíncrono perdia a escolha ao desligar.
+                .commit();
         refreshShortcutState();
         Toast.makeText(this,
                 "Atalho " + (slot + 1) + " agora abre " + label + ".",
@@ -986,7 +988,7 @@ public class MainActivity extends Activity implements LocationListener,
                                     .remove(PREF_ACTIVITY + i)
                                     .remove(PREF_LABEL + i);
                         }
-                        editor.apply();
+                        editor.commit();
                         refreshShortcutState();
                         if (shortcutEditor != null) shortcutEditor.close();
                         Toast.makeText(MainActivity.this,
