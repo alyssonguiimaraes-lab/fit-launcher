@@ -1,5 +1,11 @@
 # Histórico de versões — Fit Launcher
 
+## v6.6.2 — FIT LAB só digital (23/12/2026)
+
+- Ponteiro do conta-giros removido a pedido do Alysson: fica o
+  arco vermelho de rotação e os números digitais no centro
+  (velocidade, rpm e consumo estimado), reposicionados.
+
 ## v6.6.1 — FIT LAB mais harmônico (23/12/2026)
 
 - Ajuste fino do tema vermelho a partir do print do Alysson no

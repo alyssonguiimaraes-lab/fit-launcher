@@ -547,39 +547,21 @@ public class FitLabView extends View {
         text(canvas, "x1000 rpm", cx, cy - r * 0.52f, 15f * s, MUTED, false,
                 Paint.Align.CENTER, r);
 
-        // Agulha vermelha do conta-giros
-        double needleAng = Math.toRadians(start + sweep * frac);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        paint.setStrokeWidth(5f * s);
-        paint.setColor(ACCENT);
-        canvas.drawLine(cx, cy,
-                cx + (float) Math.cos(needleAng) * r * 0.68f,
-                cy + (float) Math.sin(needleAng) * r * 0.68f, paint);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.parseColor("#1A0508"));
-        canvas.drawCircle(cx, cy, 12f * s, paint);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(3f * s);
-        paint.setColor(ACCENT);
-        canvas.drawCircle(cx, cy, 12f * s, paint);
-        paint.setStyle(Paint.Style.FILL);
-
         // Velocidade grande no centro
         String speedText = speedKmh >= 0 ? String.valueOf(speedKmh) : "--";
-        text(canvas, speedText, cx, cy + r * 0.20f, r * 0.46f, TEXT, true,
+        text(canvas, speedText, cx, cy + r * 0.08f, r * 0.50f, TEXT, true,
                 Paint.Align.CENTER, r * 1.5f);
-        text(canvas, "km/h", cx, cy + r * 0.44f, 19f * s, ACCENT, true,
+        text(canvas, "km/h", cx, cy + r * 0.36f, 19f * s, ACCENT, true,
                 Paint.Align.CENTER, r);
         String rpmText = rpm >= 0
                 ? String.format(Locale.US, "%,d", rpm).replace(',', '.') + " rpm"
                 : "-- rpm";
-        text(canvas, rpmText, cx, cy + r * 0.63f, 21f * s, TEXT, true,
+        text(canvas, rpmText, cx, cy + r * 0.58f, 21f * s, TEXT, true,
                 Paint.Align.CENTER, r * 1.4f);
         String consText = !Float.isNaN(instantKml)
                 ? "consumo inst. est. " + fmt(instantKml, 1) + " km/L"
                 : "consumo inst. est. -- km/L";
-        text(canvas, consText, cx, cy + r * 0.82f, 15f * s, MUTED, false,
+        text(canvas, consText, cx, cy + r * 0.79f, 15f * s, MUTED, false,
                 Paint.Align.CENTER, r * 1.7f);
 
         // Cartões laterais 2x3
