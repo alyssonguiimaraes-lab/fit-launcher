@@ -1,5 +1,14 @@
 # Histórico de versões — Fit Launcher
 
+## v6.6.1 — FIT LAB mais harmônico (23/12/2026)
+
+- Ajuste fino do tema vermelho a partir do print do Alysson no
+  LDPlayer: mostrador um pouco menor com arco mais fino, agulha
+  mais curta, velocidade reposicionada para não cobrir o centro,
+  faixa de simulação discreta (fundo translúcido, texto laranja),
+  aba ativa menos saturada, cabeçalho com corte mais curto e
+  cartões com borda e filete mais suaves. Só visual.
+
 ## v6.6.0 — FIT LAB vermelho esportivo (22/12/2026)
 
 - Tema do FIT LAB trocado do azul/ciano para o vermelho esportivo

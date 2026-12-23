@@ -47,9 +47,9 @@ public class FitLabView extends View {
 
     private static final int BG_TOP = Color.parseColor("#22060B");
     private static final int BG_BOTTOM = Color.parseColor("#050203");
-    private static final int PANEL = Color.parseColor("#15090D");
+    private static final int PANEL = Color.parseColor("#12070A");
     private static final int PANEL_2 = Color.parseColor("#2B0D13");
-    private static final int BORDER = Color.parseColor("#7A1620");
+    private static final int BORDER = Color.parseColor("#5E121B");
     private static final int ACCENT = Color.parseColor("#FF2A2A");
     private static final int ACCENT_DARK = Color.parseColor("#B3001B");
     private static final int TEXT = Color.parseColor("#FFFFFF");
@@ -330,12 +330,13 @@ public class FitLabView extends View {
         float contentW = w - contentX - 14f * s;
         float contentY = topH + 10f * s;
         if (simulation) {
-            float bannerH = 30f * s;
+            float bannerH = 28f * s;
             roundRect(canvas, contentX, contentY, contentX + contentW,
-                    contentY + bannerH, 8f * s, ORANGE, ORANGE);
+                    contentY + bannerH, 8f * s,
+                    Color.argb(36, 245, 158, 11), ORANGE);
             text(canvas, "SIMULAÇÃO — dados de exemplo, não é leitura do carro",
                     contentX + contentW / 2f, contentY + bannerH / 2f,
-                    17f * s, Color.parseColor("#241300"), true,
+                    16f * s, Color.parseColor("#FFB84D"), true,
                     Paint.Align.CENTER, contentW - 20f * s);
             contentY += bannerH + 8f * s;
         }
@@ -351,7 +352,7 @@ public class FitLabView extends View {
     }
 
     private void drawGridDots(Canvas canvas, int w, int h, float s) {
-        paint.setColor(Color.argb(26, 255, 42, 42));
+        paint.setColor(Color.argb(14, 255, 42, 42));
         float step = 46f * s;
         for (float x = step; x < w; x += step) {
             for (float y = step; y < h; y += step) {
@@ -374,7 +375,7 @@ public class FitLabView extends View {
             RectF r = new RectF(8f * s, y, railW - 8f * s, y + btnH);
             boolean active = tab == i;
             roundRect(canvas, r.left, r.top, r.right, r.bottom, 14f * s,
-                    active ? Color.parseColor("#B3001B") : Color.TRANSPARENT,
+                    active ? Color.parseColor("#8F0F1D") : Color.TRANSPARENT,
                     active ? ACCENT : Color.argb(100, 122, 22, 32));
             drawTabGlyph(canvas, i, r.centerX(), r.top + btnH * 0.34f, s,
                     active ? Color.WHITE : MUTED);
@@ -427,17 +428,17 @@ public class FitLabView extends View {
         // Faixa vermelha esportiva do cabeçalho, com corte angular.
         Path band = new Path();
         band.moveTo(railW, 0);
-        band.lineTo(w * 0.64f, 0);
-        band.lineTo(w * 0.595f, topH);
+        band.lineTo(w * 0.58f, 0);
+        band.lineTo(w * 0.545f, topH);
         band.lineTo(railW, topH);
         band.close();
-        paint.setShader(new LinearGradient(railW, 0, w * 0.64f, 0,
+        paint.setShader(new LinearGradient(railW, 0, w * 0.58f, 0,
                 Color.parseColor("#A30D1E"), Color.parseColor("#2A050A"),
                 Shader.TileMode.CLAMP));
         canvas.drawPath(band, paint);
         paint.setShader(null);
         paint.setColor(ACCENT);
-        canvas.drawRect(railW, topH - 2f * s, w * 0.595f, topH, paint);
+        canvas.drawRect(railW, topH - 2f * s, w * 0.545f, topH, paint);
         float x = railW + 18f * s;
         text(canvas, "FIT", x, topH * 0.52f, 30f * s, TEXT, true,
                 Paint.Align.LEFT, 200f * s);
@@ -497,10 +498,10 @@ public class FitLabView extends View {
 
     private void drawCockpit(Canvas canvas, float x, float y, float w, float h,
                              float s) {
-        float gaugeW = w * 0.60f;
+        float gaugeW = w * 0.565f;
         float cx = x + gaugeW * 0.50f;
         float cy = y + h * 0.50f;
-        float r = Math.min(gaugeW * 0.46f, h * 0.46f);
+        float r = Math.min(gaugeW * 0.445f, h * 0.445f);
 
         // Fundo do mostrador
         paint.setColor(Color.argb(180, 18, 5, 8));
@@ -516,8 +517,8 @@ public class FitLabView extends View {
         RectF arc = new RectF(cx - r, cy - r, cx + r, cy + r);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
-        paint.setStrokeWidth(r * 0.075f);
-        paint.setColor(Color.parseColor("#3A0D13"));
+        paint.setStrokeWidth(r * 0.055f);
+        paint.setColor(Color.parseColor("#2A0A10"));
         canvas.drawArc(arc, start, sweep, false, paint);
         float frac = rpm >= 0 ? Math.min(1f, rpm / 7000f) : 0f;
         if (frac > 0.005f) {
@@ -553,8 +554,8 @@ public class FitLabView extends View {
         paint.setStrokeWidth(5f * s);
         paint.setColor(ACCENT);
         canvas.drawLine(cx, cy,
-                cx + (float) Math.cos(needleAng) * r * 0.74f,
-                cy + (float) Math.sin(needleAng) * r * 0.74f, paint);
+                cx + (float) Math.cos(needleAng) * r * 0.68f,
+                cy + (float) Math.sin(needleAng) * r * 0.68f, paint);
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(Color.parseColor("#1A0508"));
         canvas.drawCircle(cx, cy, 12f * s, paint);
@@ -566,19 +567,19 @@ public class FitLabView extends View {
 
         // Velocidade grande no centro
         String speedText = speedKmh >= 0 ? String.valueOf(speedKmh) : "--";
-        text(canvas, speedText, cx, cy + r * 0.10f, r * 0.52f, TEXT, true,
+        text(canvas, speedText, cx, cy + r * 0.20f, r * 0.46f, TEXT, true,
                 Paint.Align.CENTER, r * 1.5f);
-        text(canvas, "km/h", cx, cy + r * 0.34f, 20f * s, ACCENT, true,
+        text(canvas, "km/h", cx, cy + r * 0.44f, 19f * s, ACCENT, true,
                 Paint.Align.CENTER, r);
         String rpmText = rpm >= 0
                 ? String.format(Locale.US, "%,d", rpm).replace(',', '.') + " rpm"
                 : "-- rpm";
-        text(canvas, rpmText, cx, cy + r * 0.55f, 22f * s, TEXT, true,
+        text(canvas, rpmText, cx, cy + r * 0.63f, 21f * s, TEXT, true,
                 Paint.Align.CENTER, r * 1.4f);
         String consText = !Float.isNaN(instantKml)
                 ? "consumo inst. est. " + fmt(instantKml, 1) + " km/L"
                 : "consumo inst. est. -- km/L";
-        text(canvas, consText, cx, cy + r * 0.76f, 16f * s, MUTED, false,
+        text(canvas, consText, cx, cy + r * 0.82f, 15f * s, MUTED, false,
                 Paint.Align.CENTER, r * 1.7f);
 
         // Cartões laterais 2x3
@@ -621,9 +622,9 @@ public class FitLabView extends View {
     private void drawCard(Canvas canvas, float x, float y, float w, float h,
                           float s, String label, String value, float frac) {
         roundRect(canvas, x, y, x + w, y + h, 14f * s, PANEL, BORDER);
-        paint.setColor(ACCENT);
-        canvas.drawRect(x + 14f * s, y + 2f * s, x + w - 14f * s,
-                y + 5f * s, paint);
+        paint.setColor(Color.argb(190, 255, 42, 42));
+        canvas.drawRect(x + 16f * s, y + 2f * s, x + w * 0.42f,
+                y + 4.5f * s, paint);
         text(canvas, label, x + 16f * s, y + h * 0.24f, 14.5f * s, MUTED,
                 true, Paint.Align.LEFT, w - 28f * s);
         text(canvas, value, x + 16f * s, y + h * 0.62f, 34f * s, TEXT,
@@ -632,7 +633,7 @@ public class FitLabView extends View {
         float barW = w - 32f * s;
         float barY = y + h * 0.80f;
         roundRect(canvas, barX, barY, barX + barW, barY + 6f * s, 3f * s,
-                Color.parseColor("#3A0D13"), Color.TRANSPARENT);
+                Color.parseColor("#2A0A10"), Color.TRANSPARENT);
         if (frac >= 0) {
             roundRect(canvas, barX, barY, barX + Math.max(8f * s, barW * frac),
                     barY + 6f * s, 3f * s, ACCENT, Color.TRANSPARENT);
